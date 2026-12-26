@@ -40,9 +40,12 @@ import {
 import {
   formatearDiaSemana,
   formatearEtiquetaCatalogo,
+  formatearHora,
   formatearPrecio,
+  ordenarHorarios,
 } from "../../../lib/formatoCatalogo";
 import { formatearFechaRelativa } from "../../../lib/formatoFecha";
+import { esContactoDeEjemplo } from "../../../lib/contactoDeEjemplo";
 import { construirHrefComoLlegar } from "../../../lib/mapas";
 import { AppLinkButton } from "../../../components/ui/AppLinkButton";
 import { SectionHeader } from "../../../components/ui/SectionHeader";
@@ -384,6 +387,12 @@ export default async function ActividadDetallePage({
                 </p>
 
                 <div className="mt-5 flex flex-wrap gap-2.5">
+                  {esContactoDeEjemplo(actividad.emailContacto) && (
+                    <span className="rounded-full border border-dashed border-[var(--color-border-accent)] px-3 py-2 text-sm font-bold text-[var(--color-muted)]">
+                      Actividad de ejemplo
+                    </span>
+                  )}
+
                   {actividad.nivel && (
                     <span className="rounded-full bg-[var(--color-success-soft)] px-3 py-2 text-sm font-bold text-[var(--color-success)]">
                       {formatearEtiquetaCatalogo(actividad.nivel)}
@@ -423,7 +432,7 @@ export default async function ActividadDetallePage({
 
                   {actividad.horarios && actividad.horarios.length > 0 ? (
                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      {actividad.horarios.map((horario) => (
+                      {ordenarHorarios(actividad.horarios).map((horario) => (
                         <div
                           key={horario.id}
                           className="rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-bg)] p-4 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-border-accent)] hover:bg-[var(--color-surface)] hover:shadow-[0_12px_30px_rgba(12,52,80,0.08)]"
@@ -433,7 +442,8 @@ export default async function ActividadDetallePage({
                           </p>
 
                           <p className="mt-2 text-lg font-extrabold text-[var(--color-primary)]">
-                            {horario.horaInicio} a {horario.horaFin}
+                            {formatearHora(horario.horaInicio)} a{" "}
+                            {formatearHora(horario.horaFin)}
                           </p>
 
                           {horario.observacion && (

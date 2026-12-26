@@ -10,6 +10,7 @@ import type {
 } from "../../../types/publicadorPublico";
 import { Header } from "../../../components/layout/Header";
 import { SeguirPublicadorButton } from "../../../components/actividad/SeguirPublicadorButton";
+import { esContactoDeEjemplo } from "../../../lib/contactoDeEjemplo";
 import { ContactButton } from "../../../components/actividad/ContactButton";
 import { BotonConsultar } from "../../../components/inbox/BotonConsultar";
 import { ErrorState } from "../../../components/feedback/ErrorState";
@@ -453,7 +454,13 @@ export default async function PerfilPublicadorPage({
                 cantidadOpiniones={perfil.cantidadValoraciones ?? 0}
               />
 
-              {perfil.verificado === true ? (
+              {esContactoDeEjemplo(perfil.emailContacto) ? (
+                <div className="mt-4">
+                  <span className="rounded-full border border-dashed border-[var(--color-border-accent)] px-3 py-1.5 text-xs font-extrabold text-[var(--color-muted)]">
+                    Perfil de ejemplo
+                  </span>
+                </div>
+              ) : perfil.verificado === true ? (
                 <div className="mt-4">
                   <span className="rounded-full bg-[var(--color-success-soft)] px-3 py-1.5 text-xs font-extrabold text-[var(--color-success)]">
                     Perfil verificado

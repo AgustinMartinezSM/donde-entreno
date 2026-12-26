@@ -4,6 +4,8 @@ import {
   registrarInteraccion,
   registrarInteraccionPerfil,
 } from "../../lib/interacciones";
+import { esContactoDeEjemplo } from "../../lib/contactoDeEjemplo";
+import { ContactoDeEjemplo } from "./ContactoDeEjemplo";
 
 type ContactButtonProps = {
   whatsapp?: string | null;
@@ -46,13 +48,22 @@ export function ContactButton({
 }: ContactButtonProps) {
   const numeroWhatsapp = normalizarNumeroWhatsapp(whatsapp);
 
-  if (numeroWhatsapp) {
-    const mensaje = tituloActividad
-      ? `Hola! Vi "${tituloActividad}" en DondeEntreno y quiero más info.`
-      : nombrePublicador
-        ? `Hola! Vi el perfil de ${nombrePublicador} en DondeEntreno y quiero más info.`
-        : "Hola! Vi tu actividad en DondeEntreno y quiero más info.";
+  const mensaje = tituloActividad
+    ? `Hola! Vi "${tituloActividad}" en DondeEntreno y quiero más info.`
+    : nombrePublicador
+      ? `Hola! Vi el perfil de ${nombrePublicador} en DondeEntreno y quiero más info.`
+      : "Hola! Vi tu actividad en DondeEntreno y quiero más info.";
 
+  if (esContactoDeEjemplo(email)) {
+    return (
+      <ContactoDeEjemplo
+        mensaje={mensaje}
+        className={`${claseBoton} ${className}`}
+      />
+    );
+  }
+
+  if (numeroWhatsapp) {
     return (
       <a
         href={`https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(mensaje)}`}

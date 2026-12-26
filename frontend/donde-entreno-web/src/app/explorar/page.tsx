@@ -212,6 +212,16 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
           dia,
           hora,
         });
+
+        /* Las de hoy van primero, salvo que se haya pedido otro orden. */
+        if (ordenActual) {
+          const orden = actividades.map(({ id }) => id);
+          todas.sort(
+            (a, b) =>
+              orden.indexOf(a.actividad.id) - orden.indexOf(b.actividad.id)
+          );
+        }
+
         totalElementos = todas.length;
         totalPaginas = Math.ceil(todas.length / POR_PAGINA);
         clases = todas.slice(
@@ -269,7 +279,7 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
 
       <div className="bg-[var(--color-arena)] pb-10 pt-6 sm:pb-14">
         <div className="mx-auto w-full max-w-6xl px-4">
-          <div className="flex flex-wrap items-center gap-3 empty:hidden">
+          <div className="flex flex-wrap items-center gap-3 pb-4 empty:hidden">
             {textoBuscado ? (
               <p className="inline-flex rounded-full bg-[var(--color-surface)] px-3 py-2 text-sm font-bold text-[var(--color-primary)]">
                 Resultados para &quot;{textoBuscado}&quot;

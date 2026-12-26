@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Header } from "../../../components/layout/Header";
+import { CabeceraLugar } from "../../../components/costa/CabeceraLugar";
+import { MarcoHeader } from "../../../components/layout/MarcoHeader";
 import { AppLinkButton } from "../../../components/ui/AppLinkButton";
 import { SectionHeader } from "../../../components/ui/SectionHeader";
 import { StatusMessage } from "../../../components/ui/StatusMessage";
 import { SurfaceCard } from "../../../components/ui/SurfaceCard";
+import { DEFAULT_CITY_SLUG } from "../../../lib/ciudadActiva";
 import { CATALOGO_DEPORTES_ASISTENTE } from "../../../lib/asistente/conocimiento";
 import { buscarActividades } from "../../../services/actividadService";
 import { obtenerCiudadPorSlug } from "../../../services/ciudadService";
@@ -72,59 +74,27 @@ export default async function CiudadDetallePage({
   }
 
   return (
-    <main className="min-h-screen text-[var(--color-text)]">
-      <section className="mx-auto w-full max-w-6xl px-4 py-6">
-        <Header />
-
-        <div className="py-8 sm:py-10">
+    <main className="min-h-screen overflow-x-clip text-[var(--color-text)]">
+      <MarcoHeader />
+      <CabeceraLugar
+        lugar={ciudad.slug === DEFAULT_CITY_SLUG ? "centro" : "mar"}
+        titulo={`Entrená en ${ciudad.nombre}`}
+        bajada="Clases, clubes, profes y espacios de la ciudad."
+      >
+        <div className="mt-4 flex flex-wrap gap-3">
           <AppLinkButton
-            href="/ciudades"
-            variant="secondary"
-            size="sm"
-            className="w-fit rounded-full"
+            href={`/explorar?ciudadSlug=${encodeURIComponent(ciudad.slug)}`}
           >
-            ← Ver todas las ciudades
+            Ver actividades
           </AppLinkButton>
+          <AppLinkButton href="/ciudades" variant="secondary">
+            Otras ciudades
+          </AppLinkButton>
+        </div>
+      </CabeceraLugar>
 
-          <SurfaceCard
-            as="section"
-            variant="info"
-            className="mt-6 overflow-hidden bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface-soft)] to-[var(--color-info-soft)] p-5 sm:p-8 lg:p-10"
-          >
-            <p className="text-sm font-bold text-[var(--color-coral-tinta)]">
-              Ciudad
-            </p>
-            <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight text-[var(--color-primary)] sm:text-5xl">
-              Actividades deportivas en {ciudad.nombre}
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-[var(--color-muted)] sm:text-lg">
-              Encontrá clases, clubes, profes y espacios para entrenar en esta
-              ciudad, con opciones pensadas para moverte cerca.
-            </p>
-
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <AppLinkButton
-                href={`/explorar?ciudadSlug=${encodeURIComponent(ciudad.slug)}`}
-                variant="primary"
-                size="lg"
-                fullWidth
-                className="sm:w-auto"
-              >
-                Ver actividades en {ciudad.nombre}
-              </AppLinkButton>
-
-              <AppLinkButton
-                href="/ciudades"
-                variant="secondary"
-                size="lg"
-                fullWidth
-                className="sm:w-auto"
-              >
-                Ver todas las ciudades
-              </AppLinkButton>
-            </div>
-          </SurfaceCard>
-
+      <section className="mx-auto w-full max-w-6xl px-4 pb-10">
+        <div>
           <SurfaceCard as="section" variant="soft" className="mt-8 p-4 sm:p-6">
             <SectionHeader
               eyebrow="Actividades"
@@ -133,7 +103,7 @@ export default async function CiudadDetallePage({
               action={
                 <AppLinkButton
                   href={`/explorar?ciudadSlug=${encodeURIComponent(
-                    ciudad.slug
+                    ciudad.slug,
                   )}`}
                   variant="secondary"
                   size="md"
@@ -157,7 +127,7 @@ export default async function CiudadDetallePage({
                 </p>
                 <AppLinkButton
                   href={`/explorar?ciudadSlug=${encodeURIComponent(
-                    ciudad.slug
+                    ciudad.slug,
                   )}`}
                   variant="secondary"
                   size="sm"
@@ -181,11 +151,7 @@ export default async function CiudadDetallePage({
                   <AppLinkButton href="/publicar" size="sm">
                     Publicar actividad
                   </AppLinkButton>
-                  <AppLinkButton
-                    href="/ciudades"
-                    variant="secondary"
-                    size="sm"
-                  >
+                  <AppLinkButton href="/ciudades" variant="secondary" size="sm">
                     Ver otras ciudades
                   </AppLinkButton>
                 </div>
@@ -234,7 +200,7 @@ export default async function CiudadDetallePage({
                 <AppLinkButton
                   key={deporte.slug}
                   href={`/ciudades/${encodeURIComponent(
-                    ciudad.slug
+                    ciudad.slug,
                   )}/${encodeURIComponent(deporte.slug)}`}
                   variant="secondary"
                   size="sm"

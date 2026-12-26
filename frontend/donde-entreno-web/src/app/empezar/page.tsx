@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { EntradaGuiada } from "../../components/empezar/EntradaGuiada";
-import { Header } from "../../components/layout/Header";
+import { CabeceraLugar } from "../../components/costa/CabeceraLugar";
+import { MarcoHeader } from "../../components/layout/MarcoHeader";
 import { SocialActivityCard } from "../../components/social/SocialActivityCard";
 import { AppLinkButton } from "../../components/ui/AppLinkButton";
-import { SectionHeader } from "../../components/ui/SectionHeader";
 import { SurfaceCard } from "../../components/ui/SurfaceCard";
 import { DEFAULT_CITY_SLUG } from "../../lib/ciudadActiva";
 import { GUIAS } from "../../lib/guias";
@@ -55,7 +55,7 @@ export default async function EmpezarPage() {
     actividades = [...respuesta.contenido].sort(
       (a, b) =>
         Number(Boolean(b.imagenPrincipalUrl)) -
-        Number(Boolean(a.imagenPrincipalUrl))
+        Number(Boolean(a.imagenPrincipalUrl)),
     );
   } catch (error) {
     console.error("Error al cargar actividades para principiantes:", error);
@@ -63,17 +63,14 @@ export default async function EmpezarPage() {
 
   return (
     <main className="min-h-screen overflow-x-clip text-[var(--color-text)]">
-      <section className="mx-auto w-full max-w-5xl px-4 py-6">
-        <Header />
+      <MarcoHeader />
+      <CabeceraLugar
+        lugar="faro"
+        titulo="Empezar de cero está bien"
+        bajada="Si nunca entrenaste, o hace años que no, acá ves qué deporte puede ir con vos y qué esperar del primer día."
+      />
 
-        <div className="mt-6">
-          <SectionHeader
-            eyebrow="Primeros pasos"
-            title="Empezar de cero está bien"
-            description="Si nunca entrenaste, o hace años que no, esta página es para vos: qué deporte puede ir con vos, qué actividades para principiantes hay cerca y qué esperar del primer día."
-          />
-        </div>
-
+      <section className="mx-auto w-full max-w-6xl px-4 pb-10">
         <div className="mt-6 grid gap-6">
           <EntradaGuiada />
 
@@ -98,8 +95,8 @@ export default async function EmpezarPage() {
               */
               <SurfaceCard className="mt-3 p-5">
                 <p className="text-sm text-[var(--color-muted)]">
-                  Ahora mismo no podemos mostrar actividades para
-                  principiantes. Probá{" "}
+                  Ahora mismo no podemos mostrar actividades para principiantes.
+                  Probá{" "}
                   <Link
                     href="/explorar"
                     className="font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline"
@@ -176,7 +173,9 @@ export default async function EmpezarPage() {
               </div>
 
               <div>
-                <h3 className="text-sm font-bold">Nivel principiante es literal</h3>
+                <h3 className="text-sm font-bold">
+                  Nivel principiante es literal
+                </h3>
                 <p className="mt-1 text-sm leading-6 text-[var(--color-muted)]">
                   Las actividades marcadas para principiantes esperan gente sin
                   experiencia. Llegar sin saber nada es exactamente lo previsto.

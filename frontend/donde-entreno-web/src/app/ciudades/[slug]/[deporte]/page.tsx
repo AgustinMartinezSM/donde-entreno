@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import type { Actividad } from "../../../../types/actividad";
 import type { Ciudad } from "../../../../types/ciudad";
 import type { Deporte } from "../../../../types/deporte";
+import { CabeceraLugar } from "../../../../components/costa/CabeceraLugar";
 import { Header } from "../../../../components/layout/Header";
+import { MarcoHeader } from "../../../../components/layout/MarcoHeader";
 import { SocialActivityCard } from "../../../../components/social/SocialActivityCard";
 import { ErrorState } from "../../../../components/feedback/ErrorState";
 import { AppLinkButton } from "../../../../components/ui/AppLinkButton";
 import { SectionHeader } from "../../../../components/ui/SectionHeader";
 import { StatusMessage } from "../../../../components/ui/StatusMessage";
 import { SurfaceCard } from "../../../../components/ui/SurfaceCard";
-import { obtenerImagenFallbackActividad } from "../../../../lib/activityImages";
 import { buscarActividades } from "../../../../services/actividadService";
 import { obtenerCiudadPorSlug } from "../../../../services/ciudadService";
 import { obtenerDeportes } from "../../../../services/deportesService";
@@ -35,7 +35,7 @@ type CiudadDeporteProps = {
 
 async function cargarCiudadYDeporte(
   slug: string,
-  deporteSlug: string
+  deporteSlug: string,
 ): Promise<{ ciudad: Ciudad; deporte: Deporte } | null> {
   const [ciudad, deportes] = await Promise.all([
     obtenerCiudadPorSlug(slug).catch(() => null),
@@ -153,88 +153,47 @@ export default async function CiudadDeporteLandingPage({
         .filter(
           (item) =>
             item.categoriaSlug === deporte.categoriaSlug &&
-            item.slug !== deporte.slug
+            item.slug !== deporte.slug,
         )
         .slice(0, 6)
     : [];
 
-  const imagenDeporte = obtenerImagenFallbackActividad({
-    deporteSlug: deporte.slug,
-  });
   const hrefExplorar = `/explorar?deporteSlug=${encodeURIComponent(
-    deporte.slug
+    deporte.slug,
   )}&ciudadSlug=${encodeURIComponent(ciudad.slug)}`;
 
   return (
-    <main className="min-h-screen text-[var(--color-text)]">
-      <section className="mx-auto w-full max-w-6xl px-4 py-6">
-        <Header />
+    <main className="min-h-screen overflow-x-clip text-[var(--color-text)]">
+      <MarcoHeader />
+      <CabeceraLugar
+        lugar="mar"
+        titulo={`${deporte.nombre} en ${ciudad.nombre}`}
+        bajada={
+          deporte.descripcion ||
+          `Clubes, profes y espacios para practicar ${deporte.nombre} en ${ciudad.nombre}.`
+        }
+      >
+        <div className="mt-4 flex flex-wrap gap-3">
+          <AppLinkButton href={hrefExplorar}>
+            Ver todas las actividades
+          </AppLinkButton>
+          <AppLinkButton
+            href={`/ciudades/${encodeURIComponent(ciudad.slug)}`}
+            variant="secondary"
+          >
+            Otros deportes en {ciudad.nombre}
+          </AppLinkButton>
+          <AppLinkButton
+            href={`/deportes/${encodeURIComponent(deporte.slug)}`}
+            variant="secondary"
+          >
+            {deporte.nombre} en todas las ciudades
+          </AppLinkButton>
+        </div>
+      </CabeceraLugar>
 
-        <div className="py-8 sm:py-10">
-          <div className="flex flex-wrap gap-2 text-sm font-bold text-[var(--color-muted)]">
-            <AppLinkButton
-              href={`/ciudades/${encodeURIComponent(ciudad.slug)}`}
-              variant="secondary"
-              size="sm"
-              className="rounded-full"
-            >
-              ← {ciudad.nombre}
-            </AppLinkButton>
-            <AppLinkButton
-              href={`/deportes/${encodeURIComponent(deporte.slug)}`}
-              variant="secondary"
-              size="sm"
-              className="rounded-full"
-            >
-              {deporte.nombre} en todas las ciudades
-            </AppLinkButton>
-          </div>
-
-          <SurfaceCard as="section" className="mt-6 overflow-hidden">
-            <div className="relative h-52 sm:h-64">
-              <Image
-                src={imagenDeporte}
-                alt=""
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 1100px"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0F3D5E]/80 via-[#0F3D5E]/35 to-transparent" />
-
-              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
-                {deporte.categoriaNombre ? (
-                  <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-[var(--color-brand)] shadow-sm">
-                    {deporte.categoriaNombre}
-                  </span>
-                ) : null}
-                <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-5xl">
-                  {deporte.nombre}{" "}
-                  <span className="text-[#7FDCA8]">en {ciudad.nombre}</span>
-                </h1>
-              </div>
-            </div>
-
-            <div className="p-5 sm:p-7">
-              <p className="max-w-3xl text-base leading-7 text-[var(--color-muted)]">
-                {deporte.descripcion ||
-                  `Clubes, profes y espacios para practicar ${deporte.nombre} en ${ciudad.nombre}, con horarios, precios de referencia y contacto directo.`}
-              </p>
-
-              <div className="mt-5 flex flex-wrap gap-3">
-                <AppLinkButton href={hrefExplorar}>
-                  Ver todas las actividades
-                </AppLinkButton>
-                <AppLinkButton
-                  href={`/ciudades/${encodeURIComponent(ciudad.slug)}`}
-                  variant="secondary"
-                >
-                  Otros deportes en {ciudad.nombre}
-                </AppLinkButton>
-              </div>
-            </div>
-          </SurfaceCard>
-
+      <section className="mx-auto w-full max-w-6xl px-4 pb-10">
+        <div>
           <SurfaceCard as="section" variant="soft" className="mt-8 p-4 sm:p-6">
             <SectionHeader
               eyebrow="Actividades"
@@ -252,7 +211,10 @@ export default async function CiudadDeporteLandingPage({
             />
 
             {huboErrorActividades ? (
-              <StatusMessage variant="warning" title="No pudimos cargar las actividades">
+              <StatusMessage
+                variant="warning"
+                title="No pudimos cargar las actividades"
+              >
                 <p>
                   Probá nuevamente en unos segundos o abrí Explorar para buscar
                   manualmente.
@@ -314,7 +276,7 @@ export default async function CiudadDeporteLandingPage({
                   <AppLinkButton
                     key={relacionado.slug}
                     href={`/ciudades/${encodeURIComponent(
-                      ciudad.slug
+                      ciudad.slug,
                     )}/${encodeURIComponent(relacionado.slug)}`}
                     variant="secondary"
                     size="sm"

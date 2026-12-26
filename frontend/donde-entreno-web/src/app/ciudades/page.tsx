@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { Header } from "../../components/layout/Header";
+import { CabeceraLugar } from "../../components/costa/CabeceraLugar";
+import { MarcoHeader } from "../../components/layout/MarcoHeader";
 import { AppLinkButton } from "../../components/ui/AppLinkButton";
 import { SectionHeader } from "../../components/ui/SectionHeader";
 import { StatusMessage } from "../../components/ui/StatusMessage";
@@ -48,29 +49,16 @@ export default async function CiudadesPage() {
   const ciudadUnica = ciudades.length === 1 ? (ciudades[0] ?? null) : null;
 
   return (
-    <main className="min-h-screen text-[var(--color-text)]">
-      <section className="mx-auto w-full max-w-6xl px-4 py-6">
-        <Header />
+    <main className="min-h-screen overflow-x-clip text-[var(--color-text)]">
+      <MarcoHeader />
+      <CabeceraLugar
+        lugar="centro"
+        titulo="Elegí tu ciudad"
+        bajada="Clubes, clases, profes y espacios para entrenar, ordenados por ciudad."
+      />
 
-        <div className="py-8 sm:py-10">
-          <SurfaceCard
-            as="section"
-            variant="info"
-            className="overflow-hidden bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface-soft)] to-[var(--color-info-soft)] p-5 sm:p-8 lg:p-10"
-          >
-            <p className="text-sm font-bold text-[var(--color-coral-tinta)]">
-              Ciudades
-            </p>
-            <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight text-[var(--color-primary)] sm:text-5xl">
-              Elegí tu ciudad y encontrá opciones reales para entrenar cerca
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-[var(--color-muted)] sm:text-lg">
-              DondeEntreno organiza actividades por ciudad para que puedas
-              descubrir clubes, clases, profes y espacios deportivos sin perder
-              tiempo.
-            </p>
-          </SurfaceCard>
-
+      <section className="mx-auto w-full max-w-6xl px-4 pb-10">
+        <div>
           <SurfaceCard as="section" variant="soft" className="mt-8 p-4 sm:p-6">
             <SectionHeader
               eyebrow="Disponibles"
@@ -155,7 +143,7 @@ export default async function CiudadesPage() {
                       <div className="mt-5 flex flex-col gap-3">
                         <AppLinkButton
                           href={`/explorar?ciudadSlug=${encodeURIComponent(
-                            ciudad.slug
+                            ciudad.slug,
                           )}`}
                           variant="primary"
                           size="md"

@@ -37,6 +37,25 @@ public record FiltrosResueltos(
                 || modalidad != null;
     }
 
+    /**
+     * Mismos filtros, apuntando a este deporte. La categoría se limpia
+     * porque el deporte concreto siempre le gana.
+     */
+    public FiltrosResueltos conDeporte(String slug, String nombre) {
+        return new FiltrosResueltos(
+                slug,
+                nombre,
+                null,
+                null,
+                barrioId,
+                barrioNombre,
+                ciudadSlug,
+                ciudadNombre,
+                nivel,
+                modalidad
+        );
+    }
+
     /** Mismos filtros pero sin el barrio, para reintentar más amplio. */
     public FiltrosResueltos sinBarrio() {
         return new FiltrosResueltos(

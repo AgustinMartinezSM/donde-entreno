@@ -235,6 +235,49 @@ public class RecomendadorDeportes {
     }
 
     /**
+     * Entre varios deportes que nombró la persona, los que mejor encajan
+     * con lo que contó. Son más de uno si empatan arriba: con la rodilla
+     * dolorida, "yoga, natación o fútbol" deja a los dos primeros.
+     *
+     * Devuelve vacío cuando no hay con qué decidir: sin ninguna preferencia,
+     * si empatan todos, o con un deporte del que no sabemos nada. Ahí lo
+     * honesto es mostrarlos y preguntar, no elegir por elegir.
+     *
+     * Mira solo la afinidad con el perfil. Ni el puntaje base ni tener
+     * actividades publicadas entran: ninguno de los dos hace que un deporte
+     * le convenga más a esta persona.
+     */
+    public List<String> losMasAfines(List<String> nombres, PerfilConversacion perfil) {
+        if (perfil.preferencias().isEmpty() && !perfil.mencionaSalud()) {
+            return List.of();
+        }
+
+        List<String> mejores = new ArrayList<>();
+        int puntajeDelMejor = Integer.MIN_VALUE;
+
+        for (String nombre : nombres) {
+            Optional<DeporteConocido> conocido = ConocimientoDeportes.porTermino(nombre);
+
+            if (conocido.isEmpty()) {
+                return List.of();
+            }
+
+            int puntaje = afinidad(conocido.get(), perfil);
+
+            if (puntaje > puntajeDelMejor) {
+                mejores.clear();
+                puntajeDelMejor = puntaje;
+            }
+
+            if (puntaje == puntajeDelMejor) {
+                mejores.add(nombre);
+            }
+        }
+
+        return mejores.size() == nombres.size() ? List.of() : List.copyOf(mejores);
+    }
+
+    /**
      * Completa una lista corta con las mejores opciones que falten.
      *
      * El modelo a veces devuelve dos deportes cuando pedimos cuatro, o
@@ -309,7 +352,22 @@ public class RecomendadorDeportes {
             PerfilConversacion perfil,
             DisponibilidadCatalogo catalogo
     ) {
-        int puntaje = deporte.puntajeBase();
+        int puntaje = deporte.puntajeBase() + afinidad(deporte, perfil);
+
+        if (perfil.yaSugeridos().contains(ConocimientoDeportes.claveDe(deporte))) {
+            puntaje += PENALIZACION_YA_SUGERIDO;
+        }
+
+        if (catalogo.buscar(deporte).map(entrada -> entrada.publicadas() > 0).orElse(false)) {
+            puntaje += BONUS_TIENE_ACTIVIDADES;
+        }
+
+        return puntaje;
+    }
+
+    /** Cuánto encaja un deporte con lo que la persona contó, y nada más. */
+    private int afinidad(DeporteConocido deporte, PerfilConversacion perfil) {
+        int puntaje = 0;
 
         if (perfil.quiere(Preferencia.SOCIAL)) {
             puntaje += segunEscala(deporte.social(), 5, 1, -4);
@@ -352,14 +410,6 @@ public class RecomendadorDeportes {
             if (deporte.combate()) {
                 puntaje -= 8;
             }
-        }
-
-        if (perfil.yaSugeridos().contains(ConocimientoDeportes.claveDe(deporte))) {
-            puntaje += PENALIZACION_YA_SUGERIDO;
-        }
-
-        if (catalogo.buscar(deporte).map(entrada -> entrada.publicadas() > 0).orElse(false)) {
-            puntaje += BONUS_TIENE_ACTIVIDADES;
         }
 
         return puntaje;

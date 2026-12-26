@@ -126,7 +126,33 @@ class ResolutorConsultaTest {
     }
 
     @Test
+    void encuentraTodosLosDeportesEnElOrdenEnQueSeNombraron() {
+        assertThat(resolutor.deportesNombrados("¿yoga, muay thai o yoga otra vez?", catalogo()))
+                .extracting(DeporteDTO::getSlug)
+                .containsExactly("yoga", "muay-thai");
+    }
+
+    @Test
+    void unNombreDentroDeOtroNoCuentaComoDosDeportes() {
+        FiltroOpcionesDTO opciones = new FiltroOpcionesDTO(
+                List.of(),
+                List.of(
+                        new DeporteDTO(1L, "Hockey", "hockey", null, null, 1, 1L, "Equipo", "equipo"),
+                        new DeporteDTO(2L, "Hockey sobre patines", "hockey-sobre-patines",
+                                null, null, 2, 1L, "Equipo", "equipo")
+                ),
+                List.of(), List.of(), List.of(), List.of(), List.of()
+        );
+
+        assertThat(resolutor.deportesNombrados("busco hockey sobre patines", opciones))
+                .extracting(DeporteDTO::getSlug)
+                .containsExactly("hockey-sobre-patines");
+    }
+
+    @Test
     void toleraTextoVacioYCatalogoNulo() {
+        assertThat(resolutor.deportesNombrados(null, catalogo())).isEmpty();
+        assertThat(resolutor.deportesNombrados("yoga", null)).isEmpty();
         assertThat(resolutor.resolver("", catalogo()).hayAlgo()).isFalse();
         assertThat(resolutor.resolver("yoga", null).hayAlgo()).isFalse();
     }

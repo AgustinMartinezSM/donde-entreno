@@ -38,6 +38,10 @@ public class RedactorRespuesta {
     /** Tope de opciones rápidas por respuesta (el pedido: 2 o 3). */
     private static final int MAX_OPCIONES = 3;
 
+    private static final String AVISO_DE_SALUD =
+            "Antes que nada: si hay una lesión o algo que te duele de por medio, "
+                    + "lo mejor es que lo veas con un profesional de la salud antes de arrancar.";
+
     private static final AsistenteEnlaceDTO ENLACE_EXPLORAR =
             new AsistenteEnlaceDTO("/explorar", "Ir a Explorar");
 
@@ -69,9 +73,8 @@ public class RedactorRespuesta {
               se haya acordado de decirlo. El asistente no da consejo
               médico y tiene que ser explícito cuando aparece el tema.
             */
-            texto.append("Antes que nada: si hay una lesión o algo que te duele de por medio, ")
-                    .append("lo mejor es que lo veas con un profesional de la salud antes de arrancar. ")
-                    .append("Dicho eso, te tiro opciones de bajo impacto.\n\n");
+            texto.append(AVISO_DE_SALUD)
+                    .append(" Dicho eso, te tiro opciones de bajo impacto.\n\n");
         }
 
         if (intro != null && !intro.isBlank()) {
@@ -270,6 +273,117 @@ public class RedactorRespuesta {
                 List.of(),
                 fuente
         );
+    }
+
+    /** Un deporte de los que se comparan, con lo que hay publicado de él. */
+    public record DeporteComparado(FiltrosResueltos filtros, List<ActividadDTO> encontradas) {
+    }
+
+    /**
+     * La persona nombró dos o más deportes ("¿yoga o boxeo?").
+     *
+     * Se contesta sobre todos. Si lo que contó alcanza para inclinarse por
+     * uno, se dice cuál y por qué; si no, se muestran y se pregunta.
+     *
+     * @param comparados los deportes, en el orden en que se muestran.
+     * @param masAfines  los que mejor encajan; vacío si no hay con qué elegir.
+     */
+    public AsistenteRespuestaDTO comparacion(
+            List<DeporteComparado> comparados,
+            List<String> masAfines,
+            PerfilConversacion perfil,
+            String fuente
+    ) {
+        String nombres = enumerar(comparados.stream()
+                .map(comparado -> comparado.filtros().deporteNombre())
+                .toList());
+
+        StringBuilder texto = new StringBuilder();
+
+        if (perfil.mencionaSalud()) {
+            texto.append(AVISO_DE_SALUD).append("\n\n");
+        }
+
+        texto.append(masAfines.isEmpty()
+                ? "Te cuento de " + nombres + " para que compares:"
+                : "Entre " + nombres + ", " + motivoSegunPerfil(perfil)
+                        + " arrancaría por " + String.join(" o ", masAfines) + ".");
+        texto.append("\n\n");
+
+        List<AsistenteEnlaceDTO> enlaces = new ArrayList<>();
+        int numero = 1;
+
+        for (DeporteComparado comparado : comparados) {
+            FiltrosResueltos filtros = comparado.filtros();
+
+            texto.append(numero).append(". ").append(filtros.deporteNombre()).append(": ");
+            ConocimientoDeportes.porTermino(filtros.deporteNombre())
+                    .ifPresent(deporte -> texto.append(deporte.explicacion()).append(". "));
+            texto.append(contarPublicadas(comparado)).append("\n");
+            numero += 1;
+
+            if (!comparado.encontradas().isEmpty() && enlaces.size() < MAX_ENLACES) {
+                enlaces.add(new AsistenteEnlaceDTO(urlExplorar(filtros), etiquetaVer(filtros)));
+            }
+        }
+
+        texto.append("\n").append(preguntaPorDefecto(perfil));
+
+        return new AsistenteRespuestaDTO(
+                texto.toString(),
+                enlaces.isEmpty() ? List.of(ENLACE_EXPLORAR, ENLACE_DEPORTES) : List.copyOf(enlaces),
+                opcionesSegunPerfil(perfil),
+                fuente
+        );
+    }
+
+    /** "Hay 1 actividad publicada en Constitución: Yoga inicial." */
+    private String contarPublicadas(DeporteComparado comparado) {
+        FiltrosResueltos filtros = comparado.filtros();
+        List<ActividadDTO> encontradas = comparado.encontradas();
+        String zona = describirZona(filtros);
+
+        String alcance = (filtros.nivel() == null
+                ? "" : " de nivel " + filtros.nivel().toLowerCase())
+                + (filtros.modalidad() == null
+                ? "" : " con modalidad " + filtros.modalidad().toLowerCase())
+                + (zona.isEmpty() ? "" : " en " + zona);
+
+        if (encontradas.isEmpty()) {
+            return "Todavía no hay actividades publicadas" + alcance + ".";
+        }
+
+        boolean unaSola = encontradas.size() == 1;
+        String cantidad = (unaSola
+                ? "Hay 1 actividad publicada"
+                : "Hay " + encontradas.size() + " actividades publicadas") + alcance;
+        String ejemplo = encontradas.get(0).getTitulo();
+
+        if (ejemplo == null || ejemplo.isBlank()) {
+            return cantidad + ".";
+        }
+
+        return cantidad + (unaSola ? ": " : ", por ejemplo: ") + ejemplo + ".";
+    }
+
+    /**
+     * Por qué se inclina por uno. Con una sola preferencia se la nombra;
+     * con varias mezcladas, elegir una sería contar mal el motivo.
+     */
+    private String motivoSegunPerfil(PerfilConversacion perfil) {
+        if (perfil.mencionaSalud() || perfil.preferencias().size() != 1) {
+            return "por lo que me contás";
+        }
+
+        return switch (perfil.preferencias().iterator().next()) {
+            case SOCIAL -> "para conocer gente";
+            case TRANQUILO -> "para bajar un cambio";
+            case INTENSO -> "para transpirar en serio";
+            case VARIEDAD -> "para no aburrirte";
+            case PROGRESIVO -> "para empezar de a poco";
+            case COMPETITIVO -> "para competir";
+            case AIRE -> "para ganar resistencia";
+        };
     }
 
     public AsistenteRespuestaDTO ampliandoZona(

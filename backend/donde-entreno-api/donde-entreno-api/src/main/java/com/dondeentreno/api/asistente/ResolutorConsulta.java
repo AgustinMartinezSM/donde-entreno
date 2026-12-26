@@ -8,8 +8,11 @@ import com.dondeentreno.api.dto.FiltroOpcionesDTO;
 import org.springframework.stereotype.Component;
 
 import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * Traduce un mensaje en lenguaje natural a filtros del catálogo REAL.
@@ -125,6 +128,63 @@ public class ResolutorConsulta {
                 buscarEnDiccionario(normalizado, NIVELES),
                 buscarEnDiccionario(normalizado, MODALIDADES)
         );
+    }
+
+    /**
+     * Todos los deportes del catálogo nombrados en el mensaje, en el orden
+     * en que aparecen.
+     *
+     * {@link #resolver} se queda con uno solo, el de nombre más largo. Para
+     * "¿yoga o boxeo?" eso significaba contestar sobre boxeo e ignorar la
+     * otra mitad de la pregunta.
+     *
+     * Los nombres más largos se buscan primero y consumen su parte del
+     * texto, así un deporte cuyo nombre está contenido en el de otro no se
+     * cuenta de más.
+     */
+    public List<DeporteDTO> deportesNombrados(String texto, FiltroOpcionesDTO opciones) {
+        if (opciones == null || opciones.getDeportes() == null) {
+            return List.of();
+        }
+
+        record Nombre(DeporteDTO deporte, String frase) {
+        }
+
+        record Mencion(DeporteDTO deporte, int posicion) {
+        }
+
+        List<Nombre> nombres = opciones.getDeportes().stream()
+                .flatMap(deporte -> Stream.of(deporte.getNombre(), desdeSlug(deporte.getSlug()))
+                        .map(ResolutorConsulta::normalizar)
+                        .distinct()
+                        .map(frase -> new Nombre(deporte, frase)))
+                .filter(nombre -> nombre.frase().length() >= LARGO_MINIMO_NOMBRE)
+                .sorted(Comparator.comparingInt((Nombre nombre) -> nombre.frase().length()).reversed())
+                .toList();
+
+        StringBuilder restante = new StringBuilder(" " + normalizar(texto) + " ");
+        List<Mencion> menciones = new ArrayList<>();
+
+        for (Nombre nombre : nombres) {
+            String conBordes = " " + nombre.frase() + " ";
+            int posicion = restante.indexOf(conBordes);
+
+            while (posicion >= 0) {
+                int desde = posicion + 1;
+                int hasta = desde + nombre.frase().length();
+
+                menciones.add(new Mencion(nombre.deporte(), desde));
+                /* Se tapa con un carácter que ningún nombre normalizado tiene. */
+                restante.replace(desde, hasta, "#".repeat(hasta - desde));
+                posicion = restante.indexOf(conBordes);
+            }
+        }
+
+        return menciones.stream()
+                .sorted(Comparator.comparingInt(Mencion::posicion))
+                .map(Mencion::deporte)
+                .distinct()
+                .toList();
     }
 
     /**

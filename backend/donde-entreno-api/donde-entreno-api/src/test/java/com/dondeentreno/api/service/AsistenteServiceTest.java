@@ -240,6 +240,110 @@ class AsistenteServiceTest {
     }
 
     /* =============================================================
+       Dos deportes en la misma consulta: se contesta sobre los dos.
+       ============================================================= */
+
+    private void conActividadesDe(String slug, String... titulos) {
+        when(actividadService.buscarActividadesConFiltros(
+                isNull(), eq(slug), isNull(), isNull(), isNull(),
+                isNull(), isNull(), isNull(), isNull()
+        )).thenReturn(java.util.Arrays.stream(titulos).map(this::actividad).toList());
+    }
+
+    /*
+      El caso real de produccion: contestaba solo sobre boxeo, porque el
+      resolutor se queda con el nombre mas largo, y no decia nada del
+      estres.
+    */
+    @Test
+    void entreDosDeportesRecomiendaElQueEncajaYMuestraLosDos() {
+        conActividadesDe("yoga", "Yoga inicial");
+        conActividadesDe("boxeo", "Boxeo recreativo", "Boxeo femenino");
+
+        AsistenteRespuestaDTO respuesta = asistenteService.responder(
+                "¿Qué me conviene más si estoy estresado, yoga o boxeo?");
+
+        assertThat(respuesta.getTexto())
+                .contains("para bajar un cambio arrancaría por Yoga")
+                .contains("1. Yoga:")
+                .contains("Hay 1 actividad publicada: Yoga inicial.")
+                .contains("2. Boxeo:")
+                .contains("Hay 2 actividades publicadas, por ejemplo: Boxeo recreativo.");
+        assertThat(hrefs(respuesta)).containsExactly(
+                "/explorar?deporteSlug=yoga&page=0",
+                "/explorar?deporteSlug=boxeo&page=0"
+        );
+    }
+
+    @Test
+    void laRecomendacionCambiaSegunLoQueCuentaLaPersona() {
+        assertThat(asistenteService.responder("quiero algo intenso, yoga o boxeo?").getTexto())
+                .contains("para transpirar en serio arrancaría por Boxeo")
+                .contains("1. Boxeo:");
+    }
+
+    @Test
+    void sinPreferenciasComparaSinElegirPorLaPersona() {
+        AsistenteRespuestaDTO respuesta = asistenteService.responder("yoga o boxeo?");
+
+        assertThat(respuesta.getTexto())
+                .contains("Te cuento de Yoga y Boxeo")
+                .doesNotContain("arrancaría");
+    }
+
+    @Test
+    void alCompararNoEnlazaUnDeporteSinActividades() {
+        conActividadesDe("yoga", "Yoga inicial");
+
+        AsistenteRespuestaDTO respuesta = asistenteService.responder("yoga o boxeo?");
+
+        assertThat(respuesta.getTexto()).contains("Todavía no hay actividades publicadas.");
+        assertThat(hrefs(respuesta)).containsExactly("/explorar?deporteSlug=yoga&page=0");
+    }
+
+    @Test
+    void alCompararRespetaElBarrioPedido() {
+        when(actividadService.buscarActividadesConFiltros(
+                isNull(), eq("yoga"), isNull(), isNull(), eq(7L),
+                isNull(), isNull(), isNull(), isNull()
+        )).thenReturn(List.of(actividad("Yoga inicial")));
+
+        AsistenteRespuestaDTO respuesta =
+                asistenteService.responder("yoga o boxeo en Constitución");
+
+        assertThat(respuesta.getTexto())
+                .contains("Hay 1 actividad publicada en Constitución: Yoga inicial.")
+                .contains("Todavía no hay actividades publicadas en Constitución.");
+        assertThat(hrefs(respuesta)).containsExactly("/explorar?deporteSlug=yoga&barrioId=7&page=0");
+    }
+
+    @Test
+    void siRechazaUnoDeLosDosBuscaElOtro() {
+        conActividadesDe("yoga", "Yoga inicial");
+
+        AsistenteRespuestaDTO respuesta =
+                asistenteService.responder("me gusta el yoga, pero no el boxeo");
+
+        assertThat(respuesta.getTexto()).contains("de Yoga").doesNotContain("Boxeo");
+        assertThat(hrefs(respuesta)).containsExactly("/explorar?deporteSlug=yoga&page=0");
+    }
+
+    @Test
+    void siDosEmpatanArribaRecomiendaLosDosYDejaElOtroAlFinal() {
+        assertThat(asistenteService.responder(
+                "me duele la rodilla, básquet, yoga o natación?").getTexto())
+                .contains("arrancaría por Yoga o Natación.")
+                .contains("3. Básquet:");
+    }
+
+    @Test
+    void conUnaLesionDerivaAntesDeComparar() {
+        assertThat(asistenteService.responder("me duele la rodilla, yoga o boxeo?").getTexto())
+                .startsWith("Antes que nada")
+                .contains("por lo que me contás arrancaría por Yoga");
+    }
+
+    /* =============================================================
        Memoria: lo que la persona rechaza no vuelve.
        ============================================================= */
 

@@ -31,6 +31,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -73,6 +74,9 @@ public class AsistenteService {
 
     /** Mínimo de deportes en una recomendación, para que valga la pena. */
     private static final int MINIMO_SUGERENCIAS = 3;
+
+    /** Más deportes que esto en una comparación ya no se leen en un chat. */
+    private static final int MAXIMO_COMPARADOS = 4;
 
     private final FiltroService filtroService;
     private final ActividadService actividadService;
@@ -157,20 +161,40 @@ public class AsistenteService {
         FiltrosResueltos filtros = sinLoRechazado(resolutor.resolver(consulta, opciones), perfil);
 
         /*
+          El resolutor elige un solo deporte. Acá se miran todos los que
+          nombró la persona, sin los que descartó: con uno, la búsqueda es de
+          ese ("yoga, boxeo no me gusta" busca yoga); con dos o más, hay que
+          comparar.
+        */
+        List<DeporteDTO> nombrados = resolutor.deportesNombrados(consulta, opciones).stream()
+                .filter(deporte -> !perfil.rechazaNombre(deporte.getNombre()))
+                .limit(MAXIMO_COMPARADOS)
+                .toList();
+
+        if (nombrados.size() == 1) {
+            filtros = filtros.conDeporte(nombrados.get(0).getSlug(), nombrados.get(0).getNombre());
+        }
+
+        /*
           Metadata mínima y nada más: si se entendió, qué se entendió (que
           son valores del catálogo público) y el tamaño de la charla. El
           texto que escribió la persona NO se loguea nunca.
         */
         log.info(
-                "Asistente: resuelta={} deporte={} categoria={} barrio={} turnos={} rechazos={} preferencias={}",
+                "Asistente: resuelta={} deporte={} comparados={} categoria={} barrio={} turnos={} rechazos={} preferencias={}",
                 filtros.hayAlgo(),
                 filtros.deporteSlug(),
+                nombrados.size() > 1 ? nombrados.size() : 0,
                 filtros.categoriaSlug(),
                 filtros.barrioId(),
                 recientes.size(),
                 perfil.nombresRechazados().size(),
                 perfil.preferencias().size()
         );
+
+        if (nombrados.size() > 1) {
+            return compararDeportes(nombrados, filtros, perfil);
+        }
 
         CatalogoDiferido catalogo = new CatalogoDiferido(opciones);
 
@@ -189,6 +213,33 @@ public class AsistenteService {
     /* ---------------------------------------------------------------
        Camino 1: la persona nombró algo concreto.
        --------------------------------------------------------------- */
+
+    /**
+     * Nombró dos o más deportes: se contesta sobre todos, con el resto de
+     * los filtros (barrio, nivel, modalidad) aplicados a cada uno.
+     *
+     * Los que mejor encajan con lo que contó van primero.
+     */
+    private AsistenteRespuestaDTO compararDeportes(
+            List<DeporteDTO> deportes,
+            FiltrosResueltos filtros,
+            PerfilConversacion perfil
+    ) {
+        List<String> masAfines = recomendador.losMasAfines(
+                deportes.stream().map(DeporteDTO::getNombre).toList(),
+                perfil
+        );
+
+        List<RedactorRespuesta.DeporteComparado> comparados = deportes.stream()
+                /* Orden estable: false va antes que true. */
+                .sorted(Comparator.comparing(
+                        (DeporteDTO deporte) -> !masAfines.contains(deporte.getNombre())))
+                .map(deporte -> filtros.conDeporte(deporte.getSlug(), deporte.getNombre()))
+                .map(delDeporte -> new RedactorRespuesta.DeporteComparado(delDeporte, buscar(delDeporte)))
+                .toList();
+
+        return redactor.comparacion(comparados, masAfines, perfil, FUENTE_LOCAL);
+    }
 
     private AsistenteRespuestaDTO construirRespuestaDeBusqueda(
             FiltrosResueltos filtros,

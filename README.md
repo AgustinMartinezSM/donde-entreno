@@ -1,506 +1,171 @@
 # DondeEntreno
 
-DondeEntreno es una plataforma web full stack para encontrar deportes, clubes, profesores independientes, gimnasios, espacios de entrenamiento y actividades deportivas dentro de una ciudad.
+Plataforma web para encontrar dónde entrenar en tu ciudad: clubes, gimnasios, profesores
+independientes y actividades deportivas, con horarios, precios, ubicación y contacto.
 
-El proyecto nace con la idea de resolver un problema simple: muchas veces una persona quiere empezar una actividad deportiva, pero no sabe dónde buscar, qué opciones hay cerca, qué horarios existen o cómo contactar con el club, profesor o espacio de entrenamiento.
+Quien da clases publica su actividad, un administrador la revisa y, una vez aprobada, aparece en
+el buscador.
 
-DondeEntreno centraliza esa información en una plataforma clara, moderna y fácil de usar.
+**Sitio:** [donde-entreno-web.vercel.app](https://donde-entreno-web.vercel.app)
 
-## Estado del proyecto
+> El frontend está en Vercel y la API en Render. Si la API está dormida o detenida, las páginas
+> abren pero los listados quedan cargando. La aplicación completa también
+> [se puede correr en local](#cómo-correrlo-en-local).
 
-El proyecto se encuentra en desarrollo y actualmente cuenta con un MVP público funcional.
+## Estado
 
-El MVP ya permite navegar actividades deportivas, buscar, filtrar, ordenar, paginar resultados y ver el detalle de cada actividad conectándose a un backend real desarrollado con Spring Boot y una base de datos PostgreSQL.
+El circuito principal está implementado de punta a punta: registro, solicitud de publicación,
+revisión del administrador, publicación, búsqueda y contacto. El contenido cargado es de ejemplo.
 
-## Deploy online
+Lo que falta está en [Pendientes](#pendientes).
 
-El MVP full stack de DondeEntreno se encuentra desplegado online.
+## Qué se puede hacer
 
-```text
-Frontend:
-https://donde-entreno-web.vercel.app
+**Cualquier visitante**
+- Buscar actividades por texto, sin importar las tildes, y filtrar, ordenar y paginar.
+- Recorrer por ciudad y por deporte, ver eventos y leer guías.
+- Ver el detalle de una actividad y el perfil de quien la publica.
+- Consultar a Dondi, el asistente que recomienda deportes y busca actividades del catálogo.
 
-Backend:
-https://donde-entreno-api.onrender.com
+**Usuario registrado**
+- Guardar favoritos, armar colecciones y elegir sus deportes.
+- Seguir publicadores y ver sus novedades.
+- Valorar, preguntar y escribirle a quien publica.
+- Registrar entrenamientos, sumarse a grupos y recibir notificaciones.
 
-Endpoint principal:
-https://donde-entreno-api.onrender.com/api/actividades
+**Publicador**
+- Enviar solicitudes de publicación y pedir cambios sobre lo ya publicado.
+- Pausar y reactivar actividades.
+- Administrar perfil, fotos, novedades, eventos, grupos y consultas, y ver sus métricas.
+
+**Administrador**
+- Aprobar o rechazar solicitudes, cambios e imágenes.
+- Atender reportes y ver un tablero con los números de la plataforma.
+
+## Tecnologías
+
+| Parte | Tecnologías |
+|---|---|
+| Backend | Java 21, Spring Boot 3.5, Spring Security (JWT), Spring Data JPA, Maven |
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
+| Datos | PostgreSQL, con scripts SQL versionados |
+| Servicios | Supabase (base e imágenes), Render (API), Vercel (web) |
+
+## Algunas decisiones técnicas
+
+- **Sesiones:** token de acceso JWT y token de renovación que rota. Si se reutiliza uno viejo, el
+  backend lo detecta.
+- **Permisos en el servidor:** las rutas de administrador y de publicador exigen su rol, y hay
+  pruebas de que un publicador no puede ver los datos de otro.
+- **Moderación previa:** actividades, cambios e imágenes pasan por revisión antes de ser públicos.
+- **Asistente con respaldo:** Dondi funciona con reglas propias. Google Gemini es opcional y viene
+  apagado; si falla o se agota la cuota, responde el motor propio. La conversación no se guarda en
+  el servidor.
+- **Límites de uso** en el asistente, para evitar abusos.
+
+## Cómo correrlo en local
+
+Hace falta Java 21, Node.js 20 o superior y PostgreSQL.
+
+### 1. Base de datos
+
+Crear una base vacía y ejecutar los scripts de [`database/scripts`](database/scripts) en orden
+numérico. Los que tienen `_test_` y terminan en `_queries` (04, 06, 08, 09, 11 y 13) son consultas
+de verificación y se saltean.
+
+```bash
+export PGCLIENTENCODING=UTF8
+createdb -U postgres dondeentreno_db
+for f in database/scripts/*.sql; do
+  case "$f" in *_queries.sql) continue ;; esac
+  psql -U postgres -d dondeentreno_db -v ON_ERROR_STOP=1 -f "$f"
+done
 ```
 
-### Arquitectura de deploy
-
-* Frontend: Vercel.
-* Backend: Render.
-* Base de datos: Supabase PostgreSQL.
-* Repositorio: GitHub.
-
-### Estado actual
-
-* Frontend online funcionando.
-* Backend online funcionando.
-* Base de datos online conectada.
-* API consumida correctamente desde el frontend.
-* CORS configurado para permitir peticiones desde Vercel.
-
-
-## Objetivo del MVP
-
-El objetivo del MVP es validar la idea principal de la plataforma:
-
-* Permitir que una persona encuentre actividades deportivas disponibles en una ciudad.
-* Mostrar información clara de clubes, profesores o espacios de entrenamiento.
-* Facilitar el contacto entre usuarios y publicadores.
-* Probar una arquitectura full stack real con frontend, backend y base de datos.
-* Dejar una base escalable para futuras funcionalidades.
-
-## Funcionalidades actuales
-
-* Página de inicio.
-* Página de exploración de actividades.
-* Página de detalle de actividad.
-* Página de publicación en desarrollo.
-* Página 404 personalizada.
-* Búsqueda por texto.
-* Filtros combinados.
-* Ordenamiento de resultados.
-* Paginación.
-* Visualización de horarios.
-* Visualización de imágenes.
-* Datos de clubes, profesores y espacios de entrenamiento.
-* Diseño responsive mobile-first.
-* Scroll to top.
-* Footer simple.
-* SEO básico.
-* Conexión real entre frontend y backend.
-* Base de datos PostgreSQL con datos iniciales y datos de prueba.
-
-## Filtros disponibles
-
-El buscador de actividades permite filtrar por distintos criterios, entre ellos:
-
-* Texto de búsqueda.
-* Deporte.
-* Slug de deporte.
-* Ciudad.
-* Barrio.
-* Tipo de publicador.
-* Nivel.
-* Modalidad.
-* Página.
-* Tamaño de página.
-* Ordenamiento.
-
-## Tecnologías utilizadas
-
-### Backend
-
-* Java 21.
-* Spring Boot.
-* Spring Data JPA.
-* Maven.
-* PostgreSQL.
-
-### Frontend
-
-* Next.js.
-* React.
-* TypeScript.
-* Tailwind CSS.
-
-### Base de datos
-
-* PostgreSQL.
-* Scripts SQL versionados para creación de tablas.
-* Scripts de datos iniciales.
-* Scripts de datos de prueba.
-* Consultas de control.
-
-### Herramientas
-
-* Git.
-* GitHub.
-* IntelliJ IDEA.
-* Visual Studio Code.
-* Postman.
-* DBeaver.
-
-## Estructura del proyecto
-
-```text
-DondeEntreno/
-|-- backend/
-|   `-- donde-entreno-api/
-|-- frontend/
-|   `-- donde-entreno-web/
-|-- database/
-|   `-- scripts/
-|       |-- 01_create_tables.sql
-|       |-- 02_seed_data.sql
-|       |-- 03_seed_test_data.sql
-|       `-- 04_test_queries.sql
-|-- .gitignore
-`-- README.md
-```
-
-## Base de datos
-
-La base de datos está diseñada en PostgreSQL y se administra mediante scripts SQL versionados.
-
-Scripts disponibles:
-
-```text
-database/scripts/01_create_tables.sql
-database/scripts/02_seed_data.sql
-database/scripts/03_seed_test_data.sql
-database/scripts/04_test_queries.sql
-```
-
-### Contenido de la base de datos
-
-La base cubre las principales entidades necesarias para el MVP:
-
-* Roles.
-* Ciudades.
-* Barrios.
-* Categorías deportivas.
-* Deportes.
-* Clubes.
-* Profesores.
-* Actividades.
-* Ubicaciones.
-* Horarios.
-* Imágenes.
-* Estados de publicación.
-* Datos iniciales.
-* Datos de prueba.
-
-## Backend
-
-El backend está desarrollado con Java 21 y Spring Boot.
-
-La API expone endpoints públicos para consultar actividades deportivas, filtros, ciudades, barrios, deportes, categorías, perfiles publicadores y ubicaciones.
-
-Backend local:
-
-```text
-http://localhost:8080
-```
-
-### Endpoints principales
-
-```text
-GET /api/actividades
-GET /api/actividades/{slug}
-GET /api/actividades/{slug}/detalle
-GET /api/actividades/{slug}/horarios
-GET /api/actividades/{slug}/imagenes
-GET /api/filtros/opciones
-GET /api/categorias-deportivas
-GET /api/deportes
-GET /api/ciudades
-GET /api/barrios
-GET /api/perfiles-publicadores
-GET /api/ubicaciones
-```
-
-### Parámetros del endpoint de actividades
-
-El endpoint principal:
-
-```text
-GET /api/actividades
-```
-
-permite usar los siguientes parámetros:
-
-```text
-texto
-deporteId
-deporteSlug
-ciudadId
-barrioId
-perfilPublicadorId
-nivel
-modalidad
-page
-size
-orden
-```
-
-## Frontend
-
-El frontend está desarrollado con Next.js, React, TypeScript y Tailwind CSS.
-
-Frontend local:
-
-```text
-http://localhost:3000
-```
-
-### Páginas principales
-
-* Home.
-* Explorar actividades.
-* Detalle de actividad.
-* Publicar actividad.
-* Página 404 personalizada.
-
-### Componentes principales
-
-* Cards de actividades.
-* Panel de filtros.
-* Paginación.
-* Selector de ordenamiento.
-* Estados de carga.
-* Estados de error.
-* Header.
-* Footer.
-* Botón de scroll to top.
-* Botón de contacto.
-* Imagen de actividad.
-
-## Identidad visual
-
-La identidad visual inicial del MVP busca ser cercana, moderna, clara y deportiva, sin parecer una app fitness exagerada.
-
-### Paleta de colores
-
-* Azul profundo: `#0F3D5E`
-* Verde activo: `#2EB872`
-* Celeste suave: `#4FB3D9`
-* Fondo claro: `#F8FAFC`
-* Texto principal: `#102A43`
-
-### Tipografía
-
-* Inter.
-
-### Logo textual
-
-El logo textual utiliza el nombre DondeEntreno, diferenciando visualmente:
-
-* “Donde” en azul.
-* “Entreno” en verde.
-
-## Cómo ejecutar el proyecto localmente
-
-### Requisitos previos
-
-Para correr el proyecto de forma local se necesita tener instalado:
-
-* Java 21.
-* Maven.
-* Node.js.
-* npm.
-* PostgreSQL.
-* Git.
-
-## Ejecutar la base de datos
-
-Crear una base de datos PostgreSQL para el proyecto y ejecutar los scripts en este orden:
-
-```text
-01_create_tables.sql
-02_seed_data.sql
-03_seed_test_data.sql
-04_test_queries.sql
-```
-
-Los scripts se encuentran en:
-
-```text
-database/scripts/
-```
-
-## Ejecutar el backend
-
-Entrar a la carpeta del backend:
+### 2. Backend
 
 ```bash
 cd backend/donde-entreno-api/donde-entreno-api
-```
 
-Ejecutar la aplicación:
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/dondeentreno_db
+export SPRING_DATASOURCE_USERNAME=postgres
+export SPRING_DATASOURCE_PASSWORD=tu_password
+export DONDEENTRENO_AUTH_JWT_SECRET=una-clave-larga-de-al-menos-32-caracteres
+export DONDEENTRENO_AUTH_JWT_ISSUER=dondeentreno-local
+export DONDEENTRENO_AUTH_JWT_EXPIRATION_MINUTES=60
 
-```bash
 ./mvnw spring-boot:run
 ```
 
-En Windows también se puede usar:
+Queda en `http://localhost:8080`. Para comprobarlo: `http://localhost:8080/api/health`.
 
-```bash
-mvnw.cmd spring-boot:run
-```
-
-El backend queda disponible en:
-
-```text
-http://localhost:8080
-```
-
-## Ejecutar el frontend
-
-Entrar a la carpeta del frontend:
+### 3. Frontend
 
 ```bash
 cd frontend/donde-entreno-web
-```
-
-Instalar dependencias:
-
-```bash
+cp .env.example .env.local
 npm install
-```
-
-Ejecutar el servidor de desarrollo:
-
-```bash
 npm run dev
 ```
 
-El frontend queda disponible en:
+Queda en `http://localhost:3000`.
+
+### 4. Primer administrador
+
+Los usuarios de ejemplo están inactivos. Para entrar al panel (`/admin/login`), registrar una cuenta
+común desde el sitio y darle el rol en la base local:
+
+```sql
+UPDATE usuario
+SET rol_id = (SELECT id FROM rol WHERE nombre = 'SUPER_ADMIN')
+WHERE email = 'tu-email@ejemplo.com';
+```
+
+### Variables opcionales
+
+| Variable | Para qué sirve |
+|---|---|
+| `DONDEENTRENO_STORAGE_SUPABASE_*` | Subir imágenes a Supabase Storage |
+| `DONDEENTRENO_ASISTENTE_GEMINI_*` | Encender Gemini en el asistente |
+| `APP_CORS_ALLOWED_ORIGINS` | Dominio del frontend en producción |
+
+Las claves van en variables de entorno, nunca en el repositorio.
+
+## Pruebas
+
+| Qué | Comando | Resultado al 25/12/2026 |
+|---|---|---|
+| Unitarias del backend | `./mvnw test` | 607 de 607 |
+| Integración del backend | `./mvnw verify -Pintegration-local` | 144 de 145 |
+| Frontend | `npm run typecheck`, `npm run lint`, `npm run build` | Sin errores |
+
+Las de integración escriben datos, así que solo aceptan una base local. Usan las variables de
+arriba más `DONDEENTRENO_TEST_DB_USERNAME` y `DONDEENTRENO_TEST_DB_PASSWORD`. La que falla
+(`PulsoIT`) espera algún usuario activo, y una base recién creada no tiene ninguno.
+
+## Estructura
 
 ```text
-http://localhost:3000
+backend/donde-entreno-api/donde-entreno-api   API REST
+frontend/donde-entreno-web                    Sitio web
+database/scripts                              Esquema, datos de ejemplo y migraciones
+docs                                          Planes y notas de cada etapa
 ```
 
-## Variables de entorno
+## Pendientes
 
-El frontend utiliza una variable de entorno para conectarse con el backend:
+- Actividades reales, con fotos propias.
+- Dominio propio y emails de la plataforma.
+- Corregir el alta automática del primer administrador (`DONDEENTRENO_BOOTSTRAP_SUPER_ADMIN_*`), que
+  falla en una base nueva.
+- Pruebas automáticas del frontend.
+- Integración continua, para correr todo en cada cambio.
+- Actualizar dependencias del frontend con avisos de seguridad.
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8080
-```
-
-Archivo local sugerido:
-
-```text
-frontend/donde-entreno-web/.env.local
-```
-
-Este archivo no debe subirse al repositorio.
-
-## Seguridad del repositorio
-
-El proyecto utiliza `.gitignore` para evitar subir archivos sensibles o innecesarios, como:
-
-* `.env`
-* `.env.local`
-* `application-local.properties`
-* `application-dev.properties`
-* `application-prod.properties`
-* `target/`
-* `node_modules/`
-* `.next/`
-* `.idea/`
-* `.vscode/`
-
-El archivo `application.properties` puede estar versionado siempre que no contenga contraseñas, tokens ni datos privados.
-
-## Testing actual
-
-Actualmente el proyecto cuenta con una base para pruebas y validaciones manuales.
-
-Se verifican principalmente:
-
-* Conexión frontend-backend.
-* Carga de actividades.
-* Búsqueda por texto.
-* Filtros combinados.
-* Ordenamiento.
-* Paginación.
-* Página de detalle.
-* Estados de carga.
-* Estados de error.
-* Responsive mobile.
-* Manejo de rutas inexistentes.
-* Consultas SQL de control.
-
-## Checklist manual de prueba
-
-Antes de mostrar o publicar el proyecto, revisar:
-
-* El backend levanta correctamente en `http://localhost:8080`.
-* El frontend levanta correctamente en `http://localhost:3000`.
-* La Home carga sin errores.
-* La página Explorar muestra actividades.
-* La búsqueda por texto funciona.
-* Los filtros funcionan individualmente.
-* Los filtros funcionan combinados.
-* El botón de limpiar filtros funciona.
-* El ordenamiento cambia los resultados.
-* La paginación funciona correctamente.
-* El detalle de actividad abre por slug.
-* Los horarios se muestran correctamente.
-* Las imágenes se muestran correctamente o usan fallback si no existen.
-* Los botones de contacto se muestran correctamente.
-* La página Publicar se visualiza sin romper el flujo.
-* La página 404 personalizada aparece en rutas inexistentes.
-* El diseño se ve bien en mobile.
-* El diseño se ve bien en escritorio.
-* No hay errores visibles en consola del navegador.
-* No hay contraseñas ni archivos sensibles versionados en Git.
-
-## Deploy
-
-El deploy todavía no está realizado.
-
-Posibles opciones a analizar:
-
-* Frontend: Vercel.
-* Backend: Render, Railway o VPS.
-* Base de datos: Supabase, Neon, Render o Railway.
-* Dominio: proveedor externo a definir.
-
-Antes del deploy se planea revisar:
-
-* Variables de entorno.
-* Configuración de CORS para producción.
-* URL pública del backend.
-* URL pública del frontend.
-* Base de datos remota.
-* Build de frontend.
-* Build de backend.
-* Seguridad de archivos sensibles.
-
-## Roadmap futuro
-
-Algunas mejoras pensadas para próximas etapas:
-
-* Autenticación de usuarios.
-* Panel administrativo.
-* Publicación real de actividades.
-* Aprobación de publicaciones.
-* Favoritos.
-* Reseñas.
-* Métricas de visitas.
-* Métricas de contactos.
-* Ranking de actividades o clubes.
-* Perfiles públicos de clubes.
-* Perfiles públicos de profesores.
-* Sistema de destacados.
-* Monetización por publicaciones destacadas.
-* Monetización por suscripciones para clubes o profesores.
-* Dashboard para publicadores.
-
-## Objetivo como proyecto de portfolio
-
-DondeEntreno busca demostrar el desarrollo de una aplicación full stack real, organizada por capas y conectada de punta a punta.
-
-El proyecto muestra conocimientos en:
-
-* Diseño de base de datos relacional.
-* Modelado de entidades.
-* Desarrollo de API REST.
-* Organización por capas en Spring Boot.
-* Consumo de API desde frontend.
-* Desarrollo con Next.js y TypeScript.
-* Diseño responsive con Tailwind CSS.
-* Manejo de filtros, búsqueda, paginación y estados de carga.
-* Uso de Git y GitHub.
-* Separación de configuración sensible.
-* Preparación de documentación técnica.
+El detalle técnico está en
+[`docs/freno-pendientes-2026-08.md`](docs/freno-pendientes-2026-08.md).
 
 ## Autor
 
-Proyecto desarrollado por Agustín Martínez como aplicación full stack para portfolio profesional.
+Agustín Martínez · [Portfolio](https://agustinmartinezsm.github.io/AgustinMartinez.github.io/) ·
+[LinkedIn](https://www.linkedin.com/in/agustinsm2000/)

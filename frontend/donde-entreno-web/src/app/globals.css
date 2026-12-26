@@ -183,6 +183,20 @@ body {
 
 /* Debe coincidir con el breakpoint lg:hidden de MobileNavigation. */
 @media (max-width: 1023px) {
+  /*
+    Páginas con barra de acción fija sobre la navegación (hoy, el detalle
+    de una actividad): lo que flota a la derecha se corre hacia arriba
+    para no taparle el botón de contacto. El globo de Dondi no se
+    muestra ahí porque caería sobre el precio; su botón sigue estando.
+  */
+  :root:has([data-barra-accion-mobile]) {
+    --alto-barra-accion: 5.5rem;
+  }
+
+  :root:has([data-barra-accion-mobile]) [data-dondi-burbuja] {
+    display: none;
+  }
+
   body {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }

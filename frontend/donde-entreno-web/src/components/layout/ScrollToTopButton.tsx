@@ -47,7 +47,7 @@ export function ScrollToTopButton() {
       aria-label="Volver arriba"
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
-      className={`gradient-cta gradient-cta-hover fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-brand)] text-white shadow-lifted ring-1 ring-white/25 transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4FB3D9]/50 active:scale-95 lg:bottom-5 lg:right-5 lg:z-50 ${
+      className={`gradient-cta gradient-cta-hover fixed bottom-[calc(5.75rem+var(--alto-barra-accion,0px)+env(safe-area-inset-bottom))] right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-brand)] text-white shadow-lifted ring-1 ring-white/25 transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4FB3D9]/50 active:scale-95 lg:bottom-5 lg:right-5 lg:z-50 ${
         visible
           ? "translate-y-0 opacity-100 hover:-translate-y-0.5"
           : "pointer-events-none translate-y-3 opacity-0"

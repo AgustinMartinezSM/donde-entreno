@@ -592,7 +592,7 @@ function DondiBurbuja({ onAbrir, onDescartar }: DondiBurbujaProps) {
       por encima del launcher; en desktop, a su izquierda y centrada
       (launcher bottom 84px + (56-46)/2 = 89px).
     */
-    <div className="fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] left-4 z-40 lg:bottom-[89px] lg:left-auto lg:right-[5.375rem]">
+    <div data-dondi-burbuja className="fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] left-4 z-40 lg:bottom-[89px] lg:left-auto lg:right-[5.375rem]">
       <div className="surface-glass relative flex max-w-[13rem] items-center gap-1 rounded-2xl rounded-bl-md border border-[#BFDDEA]/80 py-1.5 pl-3 pr-1.5 shadow-lifted backdrop-blur-md backdrop-saturate-150 motion-safe:animate-[de-entrada_0.35s_ease-out] lg:rounded-2xl">
         {/* Flecha hacia abajo (mobile): apunta al launcher que está debajo. */}
         <span

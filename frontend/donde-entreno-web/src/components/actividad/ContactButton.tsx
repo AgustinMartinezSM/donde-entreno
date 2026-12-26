@@ -25,6 +25,8 @@ type ContactButtonProps = {
   */
   perfilPublicadorId?: number;
   nombrePublicador?: string;
+  /* En la barra fija de mobile el aviso largo ocupaba tres renglones. */
+  avisoCorto?: boolean;
   className?: string;
 };
 
@@ -39,6 +41,7 @@ export function ContactButton({
   actividadId,
   perfilPublicadorId,
   nombrePublicador,
+  avisoCorto = false,
   className = "mt-6",
 }: ContactButtonProps) {
   const numeroWhatsapp = normalizarNumeroWhatsapp(whatsapp);
@@ -102,9 +105,11 @@ export function ContactButton({
     <div
       className={`rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-bg)] px-4 py-3 text-center text-sm font-bold leading-6 text-[var(--color-muted)] ${className}`}
     >
-      {perfilPublicadorId !== undefined
-        ? "Este publicador todavía no cargó un canal de contacto."
-        : "Esta actividad todavía no cargó un canal de contacto."}
+      {avisoCorto
+        ? "Sin contacto cargado"
+        : perfilPublicadorId !== undefined
+          ? "Este publicador todavía no cargó un canal de contacto."
+          : "Esta actividad todavía no cargó un canal de contacto."}
     </div>
   );
 }

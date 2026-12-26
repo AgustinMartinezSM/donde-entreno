@@ -678,13 +678,14 @@ export default async function ActividadDetallePage({
 
       {/* Barra sticky de contacto en mobile: el paso de conversión principal
           queda siempre a mano, por encima de la navegación inferior. */}
-      <div className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,61,94,0.10)] backdrop-blur-lg lg:hidden">
+      <div data-barra-accion-mobile className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,61,94,0.10)] backdrop-blur-lg lg:hidden">
         {/*
-          pr deja libre la esquina donde flota el asistente (56px + su
-          margen): sin eso el botón del asistente quedaba encima del
-          extremo derecho del CTA.
+          pl deja libre la esquina donde flota Dondi (56px + aire), que en
+          mobile vive a la izquierda: sin eso el botón tapaba el precio.
+          "Volver arriba", que flota a la derecha, sube por encima de esta
+          barra (ver data-barra-accion-mobile en globals.css).
         */}
-        <div className="mx-auto flex max-w-lg items-center gap-3 pr-[4.5rem]">
+        <div className="mx-auto flex max-w-lg items-center gap-3 pl-[4.25rem]">
           {precioVisible ? (
             <div className="shrink-0">
               <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[var(--color-muted)]">
@@ -702,6 +703,7 @@ export default async function ActividadDetallePage({
               email={actividad.emailContacto}
               tituloActividad={actividad.titulo}
               actividadId={actividad.id}
+              avisoCorto
               className=""
             />
           </div>

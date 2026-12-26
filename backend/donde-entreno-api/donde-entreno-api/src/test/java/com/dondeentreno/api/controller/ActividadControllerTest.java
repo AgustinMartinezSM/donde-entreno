@@ -1,6 +1,7 @@
 package com.dondeentreno.api.controller;
 
 import com.dondeentreno.api.dto.ActividadDTO;
+import com.dondeentreno.api.dto.HorarioActividadDTO;
 import com.dondeentreno.api.dto.PaginaResponseDTO;
 import com.dondeentreno.api.exception.FiltroInvalidoException;
 import com.dondeentreno.api.service.ActividadService;
@@ -14,6 +15,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -286,5 +288,21 @@ class ActividadControllerTest {
                 .andExpect(jsonPath("$.error").value("Bad Request"))
                 .andExpect(jsonPath("$.mensaje").value(mensaje))
                 .andExpect(jsonPath("$.path").value("/api/actividades"));
+    }
+
+    /** "horarios" es una ruta propia: no puede leerse como el slug de una actividad. */
+    @Test
+    void listaLosHorariosDeLaCiudad() throws Exception {
+        when(horarioActividadService.obtenerHorariosDePublicadas("mar-del-plata"))
+                .thenReturn(List.of(new HorarioActividadDTO(
+                        1L, "MARTES", LocalTime.of(19, 0), LocalTime.of(20, 30), null,
+                        7L, "Karate", "karate"
+                )));
+
+        mockMvc.perform(get("/api/actividades/horarios").param("ciudadSlug", "mar-del-plata"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].actividadId").value(7))
+                .andExpect(jsonPath("$[0].diaSemana").value("MARTES"))
+                .andExpect(jsonPath("$[0].horaInicio").value("19:00:00"));
     }
 }

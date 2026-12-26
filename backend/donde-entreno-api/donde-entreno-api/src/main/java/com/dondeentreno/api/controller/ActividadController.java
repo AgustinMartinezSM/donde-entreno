@@ -101,6 +101,21 @@ public class ActividadController {
     }
 
     /**
+     * Horarios de todas las actividades publicadas de una ciudad.
+     *
+     * La home los cruza con el listado para mostrar qué hay a la mañana,
+     * a la tarde y a la noche sin pedir el detalle de cada actividad.
+     *
+     * GET http://localhost:8080/api/actividades/horarios?ciudadSlug=mar-del-plata
+     */
+    @GetMapping("/horarios")
+    public List<HorarioActividadDTO> listarHorarios(
+            @RequestParam(required = false) String ciudadSlug
+    ) {
+        return horarioActividadService.obtenerHorariosDePublicadas(ciudadSlug);
+    }
+
+    /**
      * Actividades más vistas de los últimos N días (Fase 10).
      *
      * Público y derivado del tracking anónimo. Devuelve lista VACÍA si

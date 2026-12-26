@@ -7,6 +7,7 @@ import com.dondeentreno.api.repository.HorarioActividadRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Service de HorarioActividad.
@@ -15,6 +16,8 @@ import java.util.List;
  */
 @Service
 public class HorarioActividadService {
+
+    private static final String ESTADO_PUBLICADA = "PUBLICADA";
 
     private final HorarioActividadRepository horarioActividadRepository;
 
@@ -57,6 +60,23 @@ public class HorarioActividadService {
                 horarioActividadRepository.findByActivoTrueAndActividad_SlugOrderByDiaSemanaAscHoraInicioAsc(actividadSlug);
 
         return horarios.stream()
+                .map(HorarioActividadMapper::toDTO)
+                .toList();
+    }
+
+    /**
+     * Obtiene los horarios activos de las actividades publicadas.
+     *
+     * @param ciudadSlug ciudad opcional; vacío equivale a todas.
+     * @return horarios ordenados por hora de inicio.
+     */
+    public List<HorarioActividadDTO> obtenerHorariosDePublicadas(String ciudadSlug) {
+        String ciudad = ciudadSlug == null || ciudadSlug.isBlank()
+                ? null
+                : ciudadSlug.trim().toLowerCase(Locale.ROOT);
+
+        return horarioActividadRepository.buscarDePublicadas(ESTADO_PUBLICADA, ciudad)
+                .stream()
                 .map(HorarioActividadMapper::toDTO)
                 .toList();
     }

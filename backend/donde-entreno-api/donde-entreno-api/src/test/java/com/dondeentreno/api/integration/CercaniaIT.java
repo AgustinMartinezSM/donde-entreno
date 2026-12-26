@@ -4,6 +4,7 @@ import com.dondeentreno.api.entity.Actividad;
 import com.dondeentreno.api.entity.Barrio;
 import com.dondeentreno.api.entity.Ciudad;
 import com.dondeentreno.api.entity.Deporte;
+import com.dondeentreno.api.entity.HorarioActividad;
 import com.dondeentreno.api.entity.PerfilPublicador;
 import com.dondeentreno.api.entity.Rol;
 import com.dondeentreno.api.entity.Ubicacion;
@@ -12,6 +13,7 @@ import com.dondeentreno.api.repository.ActividadRepository;
 import com.dondeentreno.api.repository.BarrioRepository;
 import com.dondeentreno.api.repository.CiudadRepository;
 import com.dondeentreno.api.repository.DeporteRepository;
+import com.dondeentreno.api.repository.HorarioActividadRepository;
 import com.dondeentreno.api.repository.PerfilPublicadorRepository;
 import com.dondeentreno.api.repository.RolRepository;
 import com.dondeentreno.api.repository.UbicacionRepository;
@@ -31,6 +33,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.math.BigDecimal;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +41,8 @@ import java.util.Locale;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -76,6 +81,9 @@ class CercaniaIT {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private HorarioActividadRepository horarioActividadRepository;
 
     @Autowired
     private Environment environment;
@@ -248,6 +256,53 @@ class CercaniaIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].barrioNombre").exists())
                 .andExpect(jsonPath("$[0].cantidadActividades", greaterThanOrEqualTo(1)));
+    }
+
+    /** Los horarios de la home: solo activos, solo publicadas y solo de esa ciudad. */
+    @Test
+    void losHorariosDeLaCiudadDejanAfueraLoQueNoSePublica() throws Exception {
+        Referencias referencias = obtenerReferenciasActivas();
+        PerfilPublicador perfil = crearPerfilPublicador(referencias.ciudad());
+        Actividad visible = crearActividadPublicada(perfil, referencias, null, null);
+        Actividad pausada = crearActividadPublicada(perfil, referencias, null, null);
+        pausada.setEstadoPublicacion("PAUSADA");
+        actividadRepository.saveAndFlush(pausada);
+
+        List<Long> horarioIds = List.of(
+                crearHorario(visible, "MARTES", true),
+                crearHorario(visible, "JUEVES", false),
+                crearHorario(pausada, "VIERNES", true)
+        );
+
+        try {
+            String deEsaCiudad = "$[?(@.actividadId == %d)]";
+
+            mockMvc.perform(get("/api/actividades/horarios")
+                            .param("ciudadSlug", referencias.ciudad().getSlug()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath(deEsaCiudad.formatted(visible.getId()), hasSize(1)))
+                    .andExpect(jsonPath(deEsaCiudad.formatted(visible.getId()) + ".diaSemana", hasItem("MARTES")))
+                    .andExpect(jsonPath(deEsaCiudad.formatted(pausada.getId()), hasSize(0)));
+
+            mockMvc.perform(get("/api/actividades/horarios").param("ciudadSlug", "ciudad-que-no-existe"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$", hasSize(0)));
+        } finally {
+            horarioActividadRepository.deleteAllById(horarioIds);
+        }
+    }
+
+    private Long crearHorario(Actividad actividad, String dia, boolean activo) {
+        OffsetDateTime ahora = OffsetDateTime.now();
+        HorarioActividad horario = new HorarioActividad();
+        horario.setActividad(actividad);
+        horario.setDiaSemana(dia);
+        horario.setHoraInicio(LocalTime.of(19, 0));
+        horario.setHoraFin(LocalTime.of(20, 30));
+        horario.setActivo(activo);
+        horario.setCreatedAt(ahora);
+        horario.setUpdatedAt(ahora);
+        return horarioActividadRepository.saveAndFlush(horario).getId();
     }
 
     @Test

@@ -56,14 +56,16 @@ export default async function EventosPage({ searchParams }: EventosPageProps) {
 
   return (
     <main className="min-h-screen text-[var(--color-text)]">
-      <Header />
-
       <section className="mx-auto w-full max-w-6xl px-4 py-6">
-        <SectionHeader
-          eyebrow="Agenda"
-          title="Lo que se viene"
-          description="Torneos, clases abiertas y seminarios con fecha confirmada. Lo organizan los mismos clubes y profes que ya publican en DondeEntreno."
-        />
+        <Header />
+
+        <div className="mt-8">
+          <SectionHeader
+            eyebrow="Agenda"
+            title="Lo que se viene"
+            description="Torneos, clases abiertas y seminarios con fecha confirmada. Lo organizan los mismos clubes y profes que ya publican en DondeEntreno."
+          />
+        </div>
 
         {/* Los rangos son links: cada uno es una URL compartible. */}
         <nav

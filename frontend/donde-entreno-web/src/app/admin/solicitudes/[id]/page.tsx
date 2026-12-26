@@ -1,6 +1,6 @@
 "use client";
 
-import { formatearDiaSemana } from "../../../../lib/formatoCatalogo";
+import { formatearDiaSemana, formatearHora } from "../../../../lib/formatoCatalogo";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AdminGuard } from "../../../../components/admin/AdminGuard";
@@ -909,8 +909,8 @@ function HorarioCard({
       </p>
       <dl className="mt-3 grid gap-3 text-sm">
         <CampoDetalle etiqueta="Registro interno" valor={horario.id} />
-        <CampoDetalle etiqueta="Hora inicio" valor={horario.horaInicio} />
-        <CampoDetalle etiqueta="Hora fin" valor={horario.horaFin} />
+        <CampoDetalle etiqueta="Hora inicio" valor={formatearHora(horario.horaInicio)} />
+        <CampoDetalle etiqueta="Hora fin" valor={formatearHora(horario.horaFin)} />
         <CampoDetalle etiqueta="Observación" valor={horario.observacion} />
       </dl>
     </SurfaceCard>

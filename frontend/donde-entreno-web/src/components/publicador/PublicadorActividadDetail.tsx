@@ -1,6 +1,9 @@
 "use client";
 
-import { formatearEtiquetaCatalogoONull as formatearCatalogoONull } from "../../lib/formatoCatalogo";
+import {
+  formatearEtiquetaCatalogoONull as formatearCatalogoONull,
+  formatearHora,
+} from "../../lib/formatoCatalogo";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuthSession } from "../auth/AuthSessionProvider";
@@ -580,14 +583,4 @@ function formatearFechaHora(valor: string | null): string | null {
     hour: "2-digit",
     minute: "2-digit",
   }).format(fecha);
-}
-
-function formatearHora(valor: string): string {
-  const horaLimpia = valor.trim();
-
-  if (/^\d{2}:\d{2}(:\d{2})?$/.test(horaLimpia)) {
-    return horaLimpia.slice(0, 5);
-  }
-
-  return horaLimpia;
 }

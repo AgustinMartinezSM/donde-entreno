@@ -93,12 +93,12 @@ export default async function EventoPage({ params }: EventoPageProps) {
 
   return (
     <main className="min-h-screen text-[var(--color-text)]">
-      <Header />
-
       <section className="mx-auto w-full max-w-3xl px-4 py-6">
+        <Header />
+
         <Link
           href="/eventos"
-          className="text-sm font-bold text-[var(--color-muted)] transition hover:text-[var(--color-primary)]"
+          className="mt-8 inline-block text-sm font-bold text-[var(--color-muted)] transition hover:text-[var(--color-primary)]"
         >
           ← Volver a la agenda
         </Link>

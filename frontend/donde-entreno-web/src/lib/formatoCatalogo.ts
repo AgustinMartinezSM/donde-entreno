@@ -120,3 +120,24 @@ export function listarDiasOrdenados(
 
   return dias.sort((a, b) => orden.indexOf(a) - orden.indexOf(b));
 }
+
+/* El backend manda "18:00:00"; los segundos no le dicen nada a nadie. */
+export function formatearHora(hora: string): string {
+  const limpia = hora.trim();
+
+  return /^\d{2}:\d{2}:\d{2}/.test(limpia) ? limpia.slice(0, 5) : limpia;
+}
+
+/* De lunes a domingo y, dentro del día, por hora de inicio. */
+export function ordenarHorarios<
+  T extends { diaSemana: string; horaInicio: string },
+>(horarios: T[]): T[] {
+  const orden = Object.keys(NOMBRE_DEL_DIA);
+  const posicion = (dia: string) => orden.indexOf(dia.trim().toUpperCase());
+
+  return [...horarios].sort(
+    (a, b) =>
+      posicion(a.diaSemana) - posicion(b.diaSemana) ||
+      a.horaInicio.localeCompare(b.horaInicio)
+  );
+}

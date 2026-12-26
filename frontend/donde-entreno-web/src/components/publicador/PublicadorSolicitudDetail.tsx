@@ -1,6 +1,9 @@
 "use client";
 
-import { formatearEtiquetaCatalogo as formatearCatalogo } from "../../lib/formatoCatalogo";
+import {
+  formatearEtiquetaCatalogo as formatearCatalogo,
+  formatearHora,
+} from "../../lib/formatoCatalogo";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -240,7 +243,8 @@ export function PublicadorSolicitudDetail() {
                           {formatearCatalogo(horario.diaSemana)}
                         </p>
                         <p className="mt-1 text-sm font-bold text-[var(--color-muted)]">
-                          {horario.horaInicio} a {horario.horaFin}
+                          {formatearHora(horario.horaInicio)} a{" "}
+                          {formatearHora(horario.horaFin)}
                         </p>
                         {horario.observacion ? (
                           <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">

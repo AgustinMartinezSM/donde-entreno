@@ -8,11 +8,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.env.Environment;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -57,6 +59,9 @@ class PulsoIT {
     @Autowired
     private PulsoService pulsoService;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @BeforeEach
     void verificarDatasourceLocal() {
         String url = environment.getProperty("spring.datasource.url", "");
@@ -67,12 +72,16 @@ class PulsoIT {
     /**
      * Las 22 consultas corren de verdad.
      *
-     * La base local tiene el seed, así que actividades, publicadores y
-     * usuarios TIENEN que dar > 0: si alguna diera 0, es que el SQL
-     * falló y el catch lo tapó.
+     * La base local tiene el seed, así que actividades y publicadores
+     * TIENEN que dar > 0: si alguna diera 0, es que el SQL falló y el
+     * catch lo tapó. Los usuarios del seed están inactivos, así que acá
+     * se activan; la transacción se deshace al terminar.
      */
     @Test
+    @Transactional
     void lasConsultasDelPulsoCorrenContraElSchemaReal() {
+        jdbcTemplate.update("UPDATE usuario SET activo = true");
+
         PulsoDTO pulso = pulsoService.obtener();
 
         assertNotNull(pulso.getBloques());
@@ -85,7 +94,7 @@ class PulsoIT {
         }
 
         /*
-          El seed tiene actividades, publicadores y usuarios. Un 0 acá
+          Hay actividades, publicadores y usuarios. Un 0 acá
           significaría que la query se rompió y el catch la silenció.
         */
         assertTrue(valorDe(catalogo, "Actividades publicadas") > 0,
@@ -93,7 +102,7 @@ class PulsoIT {
         assertTrue(valorDe(catalogo, "Publicadores activos") > 0,
                 "El seed tiene publicadores: un 0 significa que el SQL falló.");
         assertTrue(valorDe(catalogo, "Usuarios") > 0,
-                "El seed tiene usuarios: un 0 significa que el SQL falló.");
+                "Hay usuarios activos: un 0 significa que el SQL falló.");
     }
 
     /** Las tablas de las fases sociales también se consultan bien. */

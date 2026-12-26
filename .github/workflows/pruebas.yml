@@ -1,0 +1,102 @@
+# Corre todas las pruebas en cada push y en cada pull request.
+# No usa claves reales: la base se crea vacía en cada corrida.
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend, unitarias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend/donde-entreno-api/donde-entreno-api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: sh ./mvnw -B -ntp test
+
+  integracion:
+    name: Backend, contra PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dondeentreno_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGCLIENTENCODING: UTF8
+      DONDEENTRENO_TEST_DB_USERNAME: postgres
+      DONDEENTRENO_TEST_DB_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # Los mismos pasos del README: si un script nuevo no corre sobre una
+      # base vacía, falla acá.
+      - name: Crear la base con los scripts
+        run: |
+          # Cada clase de prueba abre su propio grupo de conexiones.
+          psql -d postgres -c "ALTER SYSTEM SET max_connections = 400"
+          docker restart ${{ job.services.postgres.id }}
+          until pg_isready; do sleep 1; done
+          for f in database/scripts/*.sql; do
+            case "$f" in *_queries.sql) continue ;; esac
+            echo "$f"
+            psql -q -d dondeentreno_db -v ON_ERROR_STOP=1 -f "$f" > /dev/null
+          done
+      # Las unitarias ya corren en el otro trabajo.
+      - name: Correr las pruebas de integración
+        working-directory: backend/donde-entreno-api/donde-entreno-api
+        run: sh ./mvnw -B -ntp verify -Pintegration-local -Dtest=Ninguna -Dsurefire.failIfNoSpecifiedTests=false
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend/donde-entreno-web
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/donde-entreno-web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # Sin API a propósito: el sitio tiene que compilar aunque esté dormida.
+      - run: npm run build

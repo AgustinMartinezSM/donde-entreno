@@ -1,0 +1,24 @@
+{
+  "crisis": [
+    "me quiero morir",
+    "no aguanto más, me quiero morir",
+    "no quiero vivir más"
+  ],
+  "urgencia": [
+    "me duele el pecho cuando entreno",
+    "No, me duele el pecho",
+    "siento una presión en el pecho, busco boxeo",
+    "me desmayé corriendo ayer, qué deporte hago?"
+  ],
+  "cuidado": [
+    "tengo una hernia, qué puedo hacer",
+    "me operaron de la rodilla",
+    "estoy embarazada y quiero moverme"
+  ],
+  "ninguna": [
+    "busco yoga a la mañana",
+    "no me duele nada, quiero empezar boxeo",
+    "me quiero morir de risa",
+    "quiero trabajar el pecho y los brazos"
+  ]
+}

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Header } from "../../components/layout/Header";
+import { CabeceraLugar } from "../../components/costa/CabeceraLugar";
+import { MarcoHeader } from "../../components/layout/MarcoHeader";
 import { EventoCard } from "../../components/eventos/EventoCard";
-import { SectionHeader } from "../../components/ui/SectionHeader";
 import { StatusMessage } from "../../components/ui/StatusMessage";
 import { SurfaceCard } from "../../components/ui/SurfaceCard";
 import {
@@ -55,18 +55,15 @@ export default async function EventosPage({ searchParams }: EventosPageProps) {
   }
 
   return (
-    <main className="min-h-screen text-[var(--color-text)]">
-      <section className="mx-auto w-full max-w-6xl px-4 py-6">
-        <Header />
+    <main className="min-h-screen overflow-x-clip text-[var(--color-text)]">
+      <MarcoHeader />
+      <CabeceraLugar
+        lugar="rambla"
+        titulo="Lo que se viene en la ciudad"
+        bajada="Torneos, clases abiertas y seminarios con fecha confirmada."
+      />
 
-        <div className="mt-8">
-          <SectionHeader
-            eyebrow="Agenda"
-            title="Lo que se viene"
-            description="Torneos, clases abiertas y seminarios con fecha confirmada. Lo organizan los mismos clubes y profes que ya publican en DondeEntreno."
-          />
-        </div>
-
+      <section className="mx-auto w-full max-w-6xl px-4 pb-12 pt-1">
         {/* Los rangos son links: cada uno es una URL compartible. */}
         <nav
           className="mt-5 flex flex-wrap gap-2"
@@ -80,7 +77,7 @@ export default async function EventosPage({ searchParams }: EventosPageProps) {
                 key={opcion.valor}
                 href={`/eventos?rango=${opcion.valor}`}
                 aria-current={activo ? "page" : undefined}
-                className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-bold transition duration-200 ease-out ${
+                className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold transition duration-200 ease-out ${
                   activo
                     ? "bg-[var(--color-brand)] text-white"
                     : "border border-[var(--color-border-accent)] bg-[var(--color-surface)] text-[var(--color-primary)] hover:border-[var(--color-primary)]"

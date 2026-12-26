@@ -1,3 +1,4 @@
+import { CabeceraLugar } from "../../components/costa/CabeceraLugar";
 import {
   Skeleton,
   SkeletonGrillaActividades,
@@ -7,7 +8,9 @@ import {
 /* Skeleton de Explorar: buscador + chips + grilla. */
 export default function Loading() {
   return (
-    <SkeletonPagina>
+    <SkeletonPagina
+      cabecera={<CabeceraLugar lugar="balneario" titulo="Encontrá tu clase" />}
+    >
       <Skeleton className="h-12 w-full rounded-[18px] sm:max-w-xl" />
       <div className="mt-4 flex gap-2">
         <Skeleton className="h-8 w-24 rounded-full" />

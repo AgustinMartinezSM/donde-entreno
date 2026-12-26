@@ -1,3 +1,4 @@
+import { CabeceraLugar } from "../../../components/costa/CabeceraLugar";
 import {
   Skeleton,
   SkeletonGrillaActividades,
@@ -7,7 +8,7 @@ import {
 /* Skeleton del perfil: portada + avatar + tabs + grilla. */
 export default function Loading() {
   return (
-    <SkeletonPagina>
+    <SkeletonPagina cabecera={<CabeceraLugar lugar="puerto" />}>
       <Skeleton className="h-36 w-full rounded-[24px] sm:h-44" />
       <div className="mt-4 flex items-center gap-4">
         <Skeleton className="h-20 w-20 rounded-full" />

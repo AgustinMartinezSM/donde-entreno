@@ -211,7 +211,7 @@ export function FiltersPanel({
   }
 
   return (
-    <SurfaceCard className="relative mt-5 overflow-hidden p-4 sm:p-5">
+    <SurfaceCard className="relative overflow-hidden p-3 sm:p-5">
       <div className="relative z-10 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span
@@ -226,7 +226,7 @@ export function FiltersPanel({
               Filtros
             </h2>
 
-            <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-[var(--color-muted)] sm:text-sm">
+            <p className="mt-0.5 text-xs max-sm:hidden leading-5 text-[var(--color-muted)] sm:text-sm">
               Refiná la búsqueda por ciudad, deporte, nivel o modalidad.
             </p>
           </div>

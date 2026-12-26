@@ -5,7 +5,6 @@ import { esRolAdmin, esRolPublicador } from "../../lib/authRedirects";
 import { AppLinkButton } from "../ui/AppLinkButton";
 import { StatusMessage } from "../ui/StatusMessage";
 import { SurfaceCard } from "../ui/SurfaceCard";
-import { BrandName } from "../brand/BrandName";
 import type { ReactNode } from "react";
 
 export function PublishAccessGate() {
@@ -117,25 +116,18 @@ function PublicarGateCard({
   actions: ReactNode;
 }) {
   return (
-    <SurfaceCard className="mt-6 overflow-hidden border-[var(--color-success-border)] bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface-soft)] to-[var(--color-success-soft)] p-6 sm:p-8">
+    <SurfaceCard className="mt-6 p-6 sm:p-8">
       <div className="grid gap-6 lg:grid-cols-[1fr_0.72fr] lg:items-center">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--color-success)]">
+          <p className="text-sm font-bold text-[var(--color-coral-tinta)]">
             {eyebrow}
           </p>
-          <h2 className="mt-3 text-3xl font-extrabold text-[var(--color-primary)] sm:text-4xl">
+          <h2 className="mt-1 text-2xl font-bold text-[var(--color-primary)] sm:text-3xl">
             {title}
           </h2>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--color-muted)] sm:text-base">
             {description}
           </p>
-          <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--color-muted)]">
-            <BrandName className="inline" />
-          </p>
-          <div className="mt-5 rounded-[20px] border border-[var(--color-success-border)] bg-[var(--color-surface)]/75 p-4 text-sm leading-6 text-[var(--color-success)]">
-            La revisión previa ayuda a que cada actividad tenga información
-            clara de horarios, ubicación y contacto antes de publicarse.
-          </div>
         </div>
 
         <div className="grid gap-3">{actions}</div>

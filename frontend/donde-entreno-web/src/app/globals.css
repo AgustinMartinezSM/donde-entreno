@@ -206,15 +206,10 @@ body {
   /*
     Páginas con barra de acción fija sobre la navegación (hoy, el detalle
     de una actividad): lo que flota a la derecha se corre hacia arriba
-    para no taparle el botón de contacto. El globo de Dondi no se
-    muestra ahí porque caería sobre el precio; su botón sigue estando.
+    para no taparle el botón de contacto.
   */
   :root:has([data-barra-accion-mobile]) {
     --alto-barra-accion: 5.5rem;
-  }
-
-  :root:has([data-barra-accion-mobile]) [data-dondi-burbuja] {
-    display: none;
   }
 
   body {
@@ -223,11 +218,18 @@ body {
 }
 
 /*
-  En la home Dondi ya tiene su botón al lado del buscador, y el globo
-  tapaba las horas de la costa en pantallas chicas.
+  El globo de Dondi se muestra solo en pantallas grandes: en celular
+  tapaba botones y textos. En la home tampoco va, porque ahí tiene su
+  propio botón al lado del buscador.
 */
 :root:has([data-costa]) [data-dondi-burbuja] {
   display: none;
+}
+
+@media (max-width: 1023px) {
+  [data-dondi-burbuja] {
+    display: none;
+  }
 }
 
 /*

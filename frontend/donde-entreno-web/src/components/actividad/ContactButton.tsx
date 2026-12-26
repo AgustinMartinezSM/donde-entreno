@@ -27,7 +27,7 @@ type ContactButtonProps = {
   */
   perfilPublicadorId?: number;
   nombrePublicador?: string;
-  /* En la barra fija de mobile el aviso largo ocupaba tres renglones. */
+  /* En la barra fija de mobile los textos largos ocupaban varios renglones. */
   avisoCorto?: boolean;
   className?: string;
 };
@@ -58,6 +58,7 @@ export function ContactButton({
     return (
       <ContactoDeEjemplo
         mensaje={mensaje}
+        corto={avisoCorto}
         className={`${claseBoton} ${className}`}
       />
     );
@@ -78,7 +79,7 @@ export function ContactButton({
         }}
         className={`${claseBoton} ${className}`}
       >
-        Contactar por WhatsApp
+        {avisoCorto ? "WhatsApp" : "Contactar por WhatsApp"}
       </a>
     );
   }

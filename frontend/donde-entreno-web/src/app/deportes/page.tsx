@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Header } from "../../components/layout/Header";
+import Link from "next/link";
+import { CabeceraLugar } from "../../components/costa/CabeceraLugar";
+import { MarcoHeader } from "../../components/layout/MarcoHeader";
 import { SportsCatalog } from "../../components/deportes/SportsCatalog";
 import { AppLinkButton } from "../../components/ui/AppLinkButton";
 import { obtenerDeportes } from "../../services/deportesService";
@@ -55,54 +57,38 @@ export default async function DeportesPage() {
   }
 
   return (
-    <main className="min-h-screen text-[var(--color-text)]">
-      <section className="mx-auto w-full max-w-6xl px-4 py-6">
-        <Header />
+    <main className="min-h-screen overflow-x-clip text-[var(--color-text)]">
+      <MarcoHeader />
+      <CabeceraLugar
+        lugar="mar"
+        titulo="Elegí qué querés entrenar"
+        bajada="De la pileta al ring. Tocá un deporte y mirá dónde se practica."
+      >
+        <Link
+          href="/empezar"
+          className="mt-4 inline-flex min-h-11 items-center rounded-2xl bg-[#102A43] px-5 text-sm font-bold text-white transition duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98]"
+        >
+          No sé cuál elegir
+        </Link>
+      </CabeceraLugar>
 
-        <div className="py-8 sm:py-10">
-          <section className="overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-border-soft)] bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface-soft)] to-[var(--color-info-soft)] p-5 shadow-[0_24px_60px_rgba(12,52,80,0.12)] sm:p-8 lg:p-10">
-            <div className="max-w-3xl">
-              <p className="text-sm font-bold text-[var(--color-coral-tinta)]">
-                DEPORTES
-              </p>
-              <h1 className="mt-3 text-4xl font-extrabold leading-tight text-[var(--color-primary)] sm:text-5xl">
-                Elegí qué querés entrenar
-              </h1>
-              <p className="mt-4 text-base leading-7 text-[var(--color-muted)] sm:text-lg">
-                Buscá por deporte y descubrí clases, clubes, profes y espacios
-                para moverte cerca tuyo.
-              </p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <AppLinkButton href="/explorar">
-                  Ver todas las actividades
-                </AppLinkButton>
-                <AppLinkButton href="/empezar" variant="outline">
-                  No sé cuál elegir
-                </AppLinkButton>
-                <AppLinkButton href="/" variant="secondary">
-                  Volver al inicio
-                </AppLinkButton>
-              </div>
-            </div>
-          </section>
-
-          {huboError ? (
-            <EstadoCatalogo
-              titulo="No pudimos cargar los deportes"
-              descripcion="No pudimos traer el listado ahora. Podés volver a intentar en unos segundos o explorar actividades disponibles."
-              linkTexto="Explorar actividades"
-            />
-          ) : deportes.length === 0 ? (
-            <EstadoCatalogo
-              titulo="Todavía no hay deportes disponibles"
-              descripcion="Mientras preparamos nuevas opciones, podés revisar las actividades cargadas."
-              linkTexto="Explorar actividades"
-            />
-          ) : (
-            <SportsCatalog deportes={deportes} />
-          )}
-        </div>
-      </section>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-12">
+        {huboError ? (
+          <EstadoCatalogo
+            titulo="No pudimos cargar los deportes"
+            descripcion="No pudimos traer el listado ahora. Podés volver a intentar en unos segundos o explorar actividades disponibles."
+            linkTexto="Explorar actividades"
+          />
+        ) : deportes.length === 0 ? (
+          <EstadoCatalogo
+            titulo="Todavía no hay deportes disponibles"
+            descripcion="Mientras preparamos nuevas opciones, podés revisar las actividades cargadas."
+            linkTexto="Explorar actividades"
+          />
+        ) : (
+          <SportsCatalog deportes={deportes} />
+        )}
+      </div>
     </main>
   );
 }

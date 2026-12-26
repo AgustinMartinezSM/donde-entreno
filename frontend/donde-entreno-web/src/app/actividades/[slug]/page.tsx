@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import type {
@@ -6,7 +7,9 @@ import type {
   ActividadDetalle,
   SocialProofActividad,
 } from "../../../types/actividad";
+import { CabeceraLugar } from "../../../components/costa/CabeceraLugar";
 import { Header } from "../../../components/layout/Header";
+import { MarcoHeader } from "../../../components/layout/MarcoHeader";
 import {
   ActividadNoEncontradaError,
   buscarActividades,
@@ -34,6 +37,7 @@ import { PublisherIdentity } from "../../../components/social/PublisherIdentity"
 import { SocialActivityCard } from "../../../components/social/SocialActivityCard";
 import { construirUrlImagenBackend } from "../../../lib/backendUrl";
 import {
+  obtenerBadgeStoryDeporte,
   obtenerImagenActividad,
   obtenerImagenFallbackActividad,
 } from "../../../lib/activityImages";
@@ -49,8 +53,6 @@ import { esContactoDeEjemplo } from "../../../lib/contactoDeEjemplo";
 import { construirHrefComoLlegar } from "../../../lib/mapas";
 import { AppLinkButton } from "../../../components/ui/AppLinkButton";
 import { SectionHeader } from "../../../components/ui/SectionHeader";
-import { StatusMessage } from "../../../components/ui/StatusMessage";
-import { SurfaceCard } from "../../../components/ui/SurfaceCard";
 
 type ActividadDetallePageProps = {
   params: Promise<{
@@ -79,7 +81,7 @@ export async function generateMetadata({
       ilustración por deporte (ruta relativa resuelta con metadataBase).
     */
     const imagenPrincipal = actividad.imagenes?.find(
-      (imagen) => imagen.tipoImagen === "PRINCIPAL"
+      (imagen) => imagen.tipoImagen === "PRINCIPAL",
     );
     const imagenOg =
       construirUrlImagenBackend(imagenPrincipal?.url) ??
@@ -162,7 +164,7 @@ export default async function ActividadDetallePage({
   }
 
   const imagenPrincipal = actividad.imagenes?.find(
-    (imagen) => imagen.tipoImagen === "PRINCIPAL"
+    (imagen) => imagen.tipoImagen === "PRINCIPAL",
   );
 
   /*
@@ -174,7 +176,7 @@ export default async function ActividadDetallePage({
   const fotos: FotoActividad[] = [
     ...(imagenPrincipal ? [imagenPrincipal] : []),
     ...(actividad.imagenes ?? []).filter(
-      (imagen) => imagen.id !== imagenPrincipal?.id
+      (imagen) => imagen.id !== imagenPrincipal?.id,
     ),
   ].flatMap((imagen) => {
     const url = construirUrlImagenBackend(imagen.url);
@@ -212,7 +214,7 @@ export default async function ActividadDetallePage({
       : null;
   const rangoEdad = formatearRangoEdad(
     actividad.edadMinima,
-    actividad.edadMaxima
+    actividad.edadMaxima,
   );
   const publicadaRelativa = formatearFechaRelativa(actividad.fechaPublicacion);
   /*
@@ -258,437 +260,382 @@ export default async function ActividadDetallePage({
   const { masDelPublicador, similares, logoPublicadorUrl } =
     await cargarContextoDelPost(actividad);
 
+  const badge = obtenerBadgeStoryDeporte(actividad.deporteSlug);
+  const horarios = ordenarHorarios(actividad.horarios ?? []);
+  const antesDeIr = [
+    { dato: "Dónde", valor: actividad.ubicacionNombre },
+    {
+      dato: "Dirección",
+      valor: [actividad.direccion, actividad.barrioNombre]
+        .filter(Boolean)
+        .join(", "),
+    },
+    { dato: "Edad", valor: rangoEdad },
+    {
+      dato: "Nivel",
+      valor: actividad.nivel
+        ? formatearEtiquetaCatalogo(actividad.nivel)
+        : null,
+    },
+  ].filter(({ valor }) => Boolean(valor));
+
   return (
-    <main className="min-h-screen text-[var(--color-text)]">
-      <section className="mx-auto w-full max-w-6xl px-4 py-6">
-        <Header />
+    /* overflow-x-clip (y no hidden): hidden rompe el sticky del Header. */
+    <main className="min-h-screen overflow-x-clip text-[var(--color-text)]">
+      <MarcoHeader />
+      <CabeceraLugar lugar="centro" />
 
-        {/* pb extra en mobile para que la barra sticky de contacto no tape contenido */}
-        <div className="py-8 pb-24 sm:py-10 lg:pb-10">
-          <AppLinkButton
-            href={volverAExplorarHref}
-            variant="secondary"
-            size="sm"
-            className="w-fit rounded-full"
-          >
-            ← Volver a explorar
-          </AppLinkButton>
-
-          <div className="mt-6 grid gap-6 lg:grid-cols-[1.45fr_0.75fr] lg:gap-7">
-            {/* Columna principal */}
-            <SurfaceCard
-              as="article"
-              className="overflow-hidden p-3 transition duration-200 ease-out sm:p-4"
-            >
-              {/*
-                Encabezado del post: quién publica firma arriba de la foto,
-                como en cualquier publicación. Antes esta identidad quedaba
-                enterrada debajo del título, en una caja más.
-              */}
-              <header className="flex flex-wrap items-center justify-between gap-3 px-2 pb-3.5 pt-1.5 sm:px-3">
-                <PublisherIdentity
-                  nombre={actividad.perfilPublicadorNombre}
-                  tipo={actividad.tipoPublicador}
-                  verificado={actividad.perfilVerificado}
-                  /*
-                    Fuente única de identidad (fix UX 2026-08-22): el
-                    logo viaja en el propio DTO; el fetch aparte queda
-                    solo como fallback para un backend viejo.
-                  */
-                  avatarUrl={actividad.perfilLogoUrl ?? logoPublicadorUrl}
-                  tamanio="destacada"
-                  nota={
-                    publicadaRelativa ? `Publicada ${publicadaRelativa}` : null
-                  }
-                  href={
-                    actividad.perfilPublicadorId
-                      ? `/publicadores/${actividad.perfilSlug ?? actividad.perfilPublicadorId}`
-                      : undefined
-                  }
+      {/* Qué es, quién la da y cómo contactar. */}
+      <section className="bg-[var(--color-surface)] pb-9 sm:pb-12">
+        <div className="mx-auto grid w-full max-w-6xl gap-x-14 gap-y-7 px-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-w-0">
+            <div className="flex items-end justify-between gap-3">
+              <span className="relative -mt-14 block h-28 w-28 shrink-0 overflow-hidden rounded-full border-4 border-[var(--color-surface)] bg-[var(--color-surface)] sm:-mt-20 sm:h-40 sm:w-40">
+                <Image
+                  src={badge ?? imagenFallbackUrl}
+                  alt=""
+                  fill
+                  priority
+                  sizes="160px"
+                  className="object-cover"
                 />
+              </span>
+              <AppLinkButton
+                href={volverAExplorarHref}
+                variant="secondary"
+                size="sm"
+                className="mt-4 min-h-11"
+              >
+                ← Explorar
+              </AppLinkButton>
+            </div>
 
-                {actividad.perfilPublicadorId ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <SeguirPublicadorButton
-                      perfilPublicadorId={actividad.perfilPublicadorId}
-                      perfilPublicadorNombre={actividad.perfilPublicadorNombre}
-                    />
-                    <AppLinkButton
-                      href={`/publicadores/${actividad.perfilSlug ?? actividad.perfilPublicadorId}`}
-                      variant="outline"
-                      size="sm"
-                    >
-                      Ver perfil
-                    </AppLinkButton>
-                  </div>
-                ) : null}
-              </header>
+            <h1 className="mt-4 max-w-3xl text-[28px] font-extrabold leading-[1.12] tracking-[-0.01em] text-[var(--color-primary)] sm:text-[44px]">
+              {actividad.titulo}
+            </h1>
 
-              <ActividadGaleria
-                fotos={fotos}
-                fallbackSrc={imagenFallbackUrl}
-                fallbackAlt={actividad.titulo}
-                fallbackText={actividad.deporteNombre || "Actividad"}
+            <p className="mt-3 flex items-start gap-2 text-[15px] font-medium text-[var(--color-muted)]">
+              <IconoUbicacion />
+              <span>{lugarVisible}</span>
+            </p>
+
+            {/* whitespace-pre-line respeta los renglones del publicador. */}
+            <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-7">
+              {actividad.descripcion ||
+                "Esta actividad todavía no tiene una descripción cargada."}
+            </p>
+
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              {esContactoDeEjemplo(actividad.emailContacto) && (
+                <span className="rounded-full border border-dashed border-[var(--color-border-accent)] px-3 py-2 text-sm font-bold text-[var(--color-muted)]">
+                  Actividad de ejemplo
+                </span>
+              )}
+              {actividad.nivel && (
+                <span className="rounded-full bg-[var(--color-success-soft)] px-3 py-2 text-sm font-bold text-[var(--color-success)]">
+                  {formatearEtiquetaCatalogo(actividad.nivel)}
+                </span>
+              )}
+              {actividad.modalidad && (
+                <span className="rounded-full bg-[var(--color-info-soft)] px-3 py-2 text-sm font-bold text-[var(--color-info-deep)]">
+                  {formatearEtiquetaCatalogo(actividad.modalidad)}
+                </span>
+              )}
+              {actividad.enfoque && (
+                <span className="rounded-full bg-[var(--color-info-soft)] px-3 py-2 text-sm font-bold text-[var(--color-info-deep)]">
+                  {formatearEtiquetaCatalogo(actividad.enfoque)}
+                </span>
+              )}
+              {actividad.cuposLimitados && (
+                <span className="rounded-full bg-[var(--color-warning-surface)] px-3 py-2 text-sm font-bold text-[var(--color-warning)]">
+                  Cupos limitados
+                </span>
+              )}
+              {actividad.requiereInscripcion && (
+                <span className="rounded-full bg-[var(--color-bg)] px-3 py-2 text-sm font-bold text-[var(--color-muted)] ring-1 ring-[var(--color-border-soft)]">
+                  Requiere inscripción
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 mt-5">
+              <MeGustaButton slug={actividad.slug} titulo={actividad.titulo} />
+              <FavoritoButton variante="detalle" actividad={datosFavorito} />
+              <CheckinButton
+                actividadId={actividad.id}
+                titulo={actividad.titulo}
               />
+              <CompartirButton
+                ruta={`/actividades/${actividad.slug}`}
+                titulo={actividad.titulo}
+                ocultarTextoEnMobile
+                actividadId={actividad.id}
+              />
+            </div>
+            <SocialProofFila socialProof={actividad.socialProof} />
+            {/* Beacon anónimo de vista (Fase 2 social). */}
+            <RegistroVistaDetalle actividadId={actividad.id} />
 
-              {/*
-                Barra de acciones del post, pegada al medio: las tres cosas
-                que puede hacer alguien que mira esta actividad.
-              */}
-              <div className="flex flex-wrap items-center gap-2 px-2 pt-4 sm:px-3">
-                <MeGustaButton
-                  slug={actividad.slug}
-                  titulo={actividad.titulo}
-                />
-
-                <FavoritoButton variante="detalle" actividad={datosFavorito} />
-
-                <CheckinButton
-                  actividadId={actividad.id}
-                  titulo={actividad.titulo}
-                />
-
-                <CompartirButton
-                  ruta={`/actividades/${actividad.slug}`}
-                  titulo={actividad.titulo}
-                  ocultarTextoEnMobile
-                  actividadId={actividad.id}
-                />
-              </div>
-
-              <SocialProofFila socialProof={actividad.socialProof} />
-
-              {/* Beacon anónimo de vista (Fase 2 social). */}
-              <RegistroVistaDetalle actividadId={actividad.id} />
-
-              <div className="p-2 pt-6 sm:p-3 sm:pt-7">
-                <p className="text-sm font-bold text-[var(--color-coral-tinta)]">
-                  {actividad.categoriaDeportivaNombre || "Deporte"}
-                </p>
-
-                <h1 className="mt-2 max-w-3xl text-2xl font-extrabold leading-tight text-[var(--color-primary)] sm:text-4xl">
-                  {actividad.titulo}
-                </h1>
-
-                <p className="mt-3 flex items-start gap-2 text-sm font-semibold text-[var(--color-muted)]">
-                  <IconoUbicacion />
-                  <span>{lugarVisible}</span>
-                </p>
-
-                {/*
-                  La descripción es el epígrafe del post: va suelta debajo
-                  del título, sin caja ni encabezado de sección propios.
-                  whitespace-pre-line respeta los renglones que escribió el
-                  publicador.
-                */}
-                <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-7 text-[var(--color-muted)] sm:text-base">
-                  {actividad.descripcion ||
-                    "Esta actividad todavía no tiene una descripción cargada."}
-                </p>
-
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  {esContactoDeEjemplo(actividad.emailContacto) && (
-                    <span className="rounded-full border border-dashed border-[var(--color-border-accent)] px-3 py-2 text-sm font-bold text-[var(--color-muted)]">
-                      Actividad de ejemplo
-                    </span>
-                  )}
-
-                  {actividad.nivel && (
-                    <span className="rounded-full bg-[var(--color-success-soft)] px-3 py-2 text-sm font-bold text-[var(--color-success)]">
-                      {formatearEtiquetaCatalogo(actividad.nivel)}
-                    </span>
-                  )}
-
-                  {actividad.modalidad && (
-                    <span className="rounded-full bg-[var(--color-info-soft)] px-3 py-2 text-sm font-bold text-[var(--color-info-deep)]">
-                      {formatearEtiquetaCatalogo(actividad.modalidad)}
-                    </span>
-                  )}
-
-                  {actividad.enfoque && (
-                    <span className="rounded-full bg-[var(--color-info-soft)] px-3 py-2 text-sm font-bold text-[var(--color-info-deep)]">
-                      {formatearEtiquetaCatalogo(actividad.enfoque)}
-                    </span>
-                  )}
-
-                  {actividad.cuposLimitados && (
-                    <span className="rounded-full bg-[var(--color-warning-surface)] px-3 py-2 text-sm font-bold text-[var(--color-warning)]">
-                      Cupos limitados
-                    </span>
-                  )}
-
-                  {actividad.requiereInscripcion && (
-                    <span className="rounded-full bg-[var(--color-bg)] px-3 py-2 text-sm font-bold text-[var(--color-muted)] ring-1 ring-[var(--color-border-soft)]">
-                      Requiere inscripción
-                    </span>
-                  )}
-                </div>
-
-                <SurfaceCard className="mt-7 p-5 sm:mt-8">
-                  <SectionHeader
-                    title="Horarios"
-                    description="Revisá cuándo se dicta antes de contactar."
-                  />
-
-                  {actividad.horarios && actividad.horarios.length > 0 ? (
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      {ordenarHorarios(actividad.horarios).map((horario) => (
-                        <div
-                          key={horario.id}
-                          className="rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-bg)] p-4 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-border-accent)] hover:bg-[var(--color-surface)] hover:shadow-[0_12px_30px_rgba(12,52,80,0.08)]"
-                        >
-                          <p className="font-bold text-[var(--color-primary)]">
-                            {formatearDiaSemana(horario.diaSemana) ?? horario.diaSemana}
-                          </p>
-
-                          <p className="mt-2 text-lg font-extrabold text-[var(--color-primary)]">
-                            {formatearHora(horario.horaInicio)} a{" "}
-                            {formatearHora(horario.horaFin)}
-                          </p>
-
-                          {horario.observacion && (
-                            <p className="mt-2 text-sm text-[var(--color-muted)]">
-                              {horario.observacion}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <StatusMessage
-                      variant="info"
-                      title="Horarios a confirmar"
-                      className="mt-4"
-                    >
-                      <p>
-                        Esta actividad todavía no cargó horarios visibles.
-                        Consultá por el canal de contacto disponible.
-                      </p>
-                    </StatusMessage>
-                  )}
-                </SurfaceCard>
-              </div>
-            </SurfaceCard>
-
-            {/* Columna lateral */}
-            <aside className="h-fit lg:sticky lg:top-8">
-              <SurfaceCard className="bg-[var(--color-surface)]/95 p-5 transition duration-200 ease-out sm:p-6">
-                <SectionHeader
-                  eyebrow="Información clave"
-                  title="Datos para entrenar"
-                />
-
-                <div className="mt-5 space-y-3 text-sm">
-                  <div className="rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-bg)] p-4">
-                    <p className="font-bold text-[var(--color-text)]">Lugar</p>
-
-                    <p className="mt-1 text-[var(--color-muted)]">
-                      {actividad.ubicacionNombre || "Lugar sin cargar"}
-                    </p>
-                  </div>
-
-                  <div className="rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-bg)] p-4">
-                    <p className="font-bold text-[var(--color-text)]">
-                      Ubicación
-                    </p>
-
-                    <p className="mt-1 text-[var(--color-muted)]">
-                      {actividad.barrioNombre || "Barrio sin cargar"}
-                      {actividad.ciudadNombre
-                        ? `, ${actividad.ciudadNombre}`
-                        : ""}
-                    </p>
-                  </div>
-
-                  {actividad.direccion && (
-                    <div className="rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-bg)] p-4">
-                      <p className="font-bold text-[var(--color-text)]">
-                        Dirección
-                      </p>
-
-                      <p className="mt-1 text-[var(--color-muted)]">
-                        {actividad.direccion}
-                      </p>
-
-                      {/*
-                        "Cómo llegar" (Fase 7): con coordenadas va al
-                        punto exacto; sin ellas, a una búsqueda por
-                        dirección. Un link y no un mapa embebido: abre
-                        la app nativa del teléfono y no suma ninguna
-                        dependencia.
-                      */}
-                      {hrefComoLlegar ? (
-                        <a
-                          href={hrefComoLlegar}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-[12px] border border-[var(--color-border-accent)] bg-[var(--color-surface)] px-3 text-sm font-extrabold text-[var(--color-primary)] transition duration-200 ease-out hover:border-[var(--color-primary)]"
-                        >
-                          Cómo llegar
-                          <span aria-hidden="true">↗</span>
-                        </a>
-                      ) : null}
-                    </div>
-                  )}
-
-                  {precioVisible && (
-                    <div className="rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-bg)] p-4">
-                      <p className="font-bold text-[var(--color-text)]">
-                        Precio de referencia
-                      </p>
-
-                      <p className="mt-1 text-lg font-extrabold text-[var(--color-primary)]">
-                        {precioVisible}
-                      </p>
-                    </div>
-                  )}
-
-                  {rangoEdad && (
-                    <div className="rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-bg)] p-4">
-                      <p className="font-bold text-[var(--color-text)]">
-                        Edades
-                      </p>
-
-                      <p className="mt-1 text-[var(--color-muted)]">
-                        {rangoEdad}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/*
-                  Solo desde lg: por debajo, el mismo CTA ya vive en la
-                  barra sticky de abajo y se veían dos botones de
-                  WhatsApp en la misma pantalla.
-                */}
-                <div className="hidden lg:block">
-                  <ContactButton
-                    whatsapp={actividad.whatsappContacto}
-                    instagram={actividad.instagramContacto}
-                    email={actividad.emailContacto}
-                    tituloActividad={actividad.titulo}
-                    actividadId={actividad.id}
-                  />
-
-                  {/*
-                    El inbox va AL LADO de WhatsApp, nunca en su lugar:
-                    WhatsApp es lo único que hoy convierte. Esto es para
-                    quien no quiere dar su número para preguntar un
-                    precio.
-                  */}
-                  {actividad.perfilPublicadorId ? (
-                    <BotonConsultar
-                      perfilPublicadorId={actividad.perfilPublicadorId}
-                      actividadId={actividad.id}
-                      nombrePublicador={actividad.perfilPublicadorNombre}
-                      className="mt-3 w-full justify-center"
-                    />
-                  ) : null}
-                </div>
-
-                {/*
-                  El flujo propio (Fase 3): "Quiero probar" es acción
-                  PRE-visita y vive junto al contacto, no en la barra
-                  social (que ya está completa a 375px).
-                */}
-                <QuieroProbarControl actividadId={actividad.id} className="mt-3" />
-              </SurfaceCard>
-            </aside>
-          </div>
-
-          {/* Confianza (Fase 3): valoraciones y preguntas públicas. */}
-          <div className="mt-12 space-y-8">
-            <SeccionValoraciones actividadId={actividad.id} />
-            <SeccionPreguntas actividadId={actividad.id} />
-          </div>
-
-          {/* Descubrimiento relacionado */}
-          {masDelPublicador.length > 0 ? (
-            <section className="mt-12" aria-labelledby="mas-del-publicador-titulo">
-              <SectionHeader
-                eyebrow="Del mismo publicador"
-                title={`Más de ${actividad.perfilPublicadorNombre ?? "este publicador"}`}
-                titleId="mas-del-publicador-titulo"
-                action={
-                  actividad.perfilPublicadorId ? (
-                    <AppLinkButton
-                      href={`/explorar?perfilPublicadorId=${actividad.perfilPublicadorId}`}
-                      variant="secondary"
-                      size="sm"
-                    >
-                      Ver todas
-                    </AppLinkButton>
-                  ) : undefined
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-5">
+              <PublisherIdentity
+                nombre={actividad.perfilPublicadorNombre}
+                tipo={actividad.tipoPublicador}
+                verificado={actividad.perfilVerificado}
+                /*
+                  Fuente única de identidad (fix UX 2026-08-22): el
+                  logo viaja en el propio DTO; el fetch aparte queda
+                  solo como fallback para un backend viejo.
+                */
+                avatarUrl={actividad.perfilLogoUrl ?? logoPublicadorUrl}
+                tamanio="destacada"
+                nota={
+                  publicadaRelativa ? `Publicada ${publicadaRelativa}` : null
+                }
+                href={
+                  actividad.perfilPublicadorId
+                    ? `/publicadores/${actividad.perfilSlug ?? actividad.perfilPublicadorId}`
+                    : undefined
                 }
               />
-              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {masDelPublicador.map((relacionada) => (
-                  <SocialActivityCard
-                    key={relacionada.id}
-                    actividad={relacionada}
-                    variante="compacta"
+              {actividad.perfilPublicadorId ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <SeguirPublicadorButton
+                    perfilPublicadorId={actividad.perfilPublicadorId}
+                    perfilPublicadorNombre={actividad.perfilPublicadorNombre}
                   />
-                ))}
-              </div>
-            </section>
-          ) : null}
+                </div>
+              ) : null}
+            </div>
+          </div>
 
-          {/*
-            El grupo (script 38): el espacio de quienes van. El
-            contenido solo lo trae el backend para miembros, así que
-            acá no se filtra nada — no hay nada que filtrar.
-          */}
-          <section className="mt-12" aria-labelledby="grupo-titulo">
-            <SectionHeader
-              eyebrow="Grupo"
-              title="Para quienes vienen"
-              description="Los avisos de quien organiza, y un lugar para responderlos."
-              titleId="grupo-titulo"
+          <aside className="h-fit lg:pt-8">
+            <p className="font-display text-[32px] font-extrabold leading-tight text-[var(--color-primary)] sm:text-[40px]">
+              {precioVisible ?? "Consultá el precio"}
+            </p>
+            {precioVisible ? (
+              <p className="text-sm text-[var(--color-muted)]">
+                Precio de referencia
+              </p>
+            ) : null}
+
+            {/*
+              Solo desde lg: por debajo, el mismo botón vive en la barra
+              fija de abajo.
+            */}
+            <div className="mt-4 hidden lg:block">
+              <ContactButton
+                whatsapp={actividad.whatsappContacto}
+                instagram={actividad.instagramContacto}
+                email={actividad.emailContacto}
+                tituloActividad={actividad.titulo}
+                actividadId={actividad.id}
+              />
+              {/*
+                El inbox va AL LADO de WhatsApp, nunca en su lugar:
+                WhatsApp es lo único que hoy convierte. Esto es para
+                quien no quiere dar su número para preguntar un
+                precio.
+              */}
+              {actividad.perfilPublicadorId ? (
+                <BotonConsultar
+                  perfilPublicadorId={actividad.perfilPublicadorId}
+                  actividadId={actividad.id}
+                  nombrePublicador={actividad.perfilPublicadorNombre}
+                  className="mt-3 w-full justify-center"
+                />
+              ) : null}
+            </div>
+
+            <QuieroProbarControl actividadId={actividad.id} className="mt-3" />
+          </aside>
+        </div>
+
+        {/* Sin fotos propias no hay galería: el dibujo ya está arriba. */}
+        {fotos.length > 0 ? (
+          <div className="mx-auto mt-8 w-full max-w-6xl px-4">
+            <ActividadGaleria
+              fotos={fotos}
+              fallbackSrc={imagenFallbackUrl}
+              fallbackAlt={actividad.titulo}
+              fallbackText={actividad.deporteNombre || "Actividad"}
             />
+          </div>
+        ) : null}
+      </section>
 
-            <GrupoDeActividad
-              actividadId={actividad.id}
-              actividadTitulo={actividad.titulo}
-            />
-          </section>
-
-          {similares.length > 0 ? (
-            <section className="mt-12" aria-labelledby="similares-titulo">
-              <SectionHeader
-                eyebrow="Para seguir descubriendo"
-                title={
-                  actividad.ciudadNombre
-                    ? `Similares en ${actividad.ciudadNombre}`
-                    : "Actividades similares"
-                }
-                titleId="similares-titulo"
-                action={
-                  <AppLinkButton
-                    href={volverAExplorarHref}
-                    variant="secondary"
-                    size="sm"
+      {/* Cuándo y dónde, sobre la arena. */}
+      <section className="bg-[var(--color-arena)] py-9 sm:py-12">
+        <div className="mx-auto grid w-full max-w-6xl gap-x-14 gap-y-8 px-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div>
+            <h2 className="text-[22px] font-bold text-[var(--color-primary)] sm:text-[28px]">
+              Cuándo
+            </h2>
+            {horarios.length > 0 ? (
+              <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] sm:gap-3">
+                {horarios.map((horario) => (
+                  <li
+                    key={horario.id}
+                    className="rounded-2xl border-b-2 border-[var(--color-arena-borde)] bg-[var(--color-surface)] p-3 sm:p-4"
                   >
-                    Explorar más
-                  </AppLinkButton>
-                }
-              />
-              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {similares.map((relacionada) => (
-                  <SocialActivityCard
-                    key={relacionada.id}
-                    actividad={relacionada}
-                    variante="compacta"
-                  />
+                    <p className="text-sm font-bold text-[var(--color-muted)]">
+                      {formatearDiaSemana(horario.diaSemana) ??
+                        horario.diaSemana}
+                    </p>
+                    <p className="font-display text-[22px] font-extrabold leading-tight text-[var(--color-primary)] sm:text-[28px]">
+                      {formatearHora(horario.horaInicio)}
+                    </p>
+                    <p className="text-sm">
+                      a {formatearHora(horario.horaFin)}
+                    </p>
+                    {horario.observacion ? (
+                      <p className="mt-1 text-sm text-[var(--color-muted)]">
+                        {horario.observacion}
+                      </p>
+                    ) : null}
+                  </li>
                 ))}
-              </div>
-            </section>
-          ) : null}
+              </ul>
+            ) : (
+              <p className="mt-3 leading-7">
+                Todavía no hay horarios cargados. Consultalos por el contacto.
+              </p>
+            )}
+          </div>
+
+          <div>
+            <h2 className="text-[22px] font-bold text-[var(--color-primary)] sm:text-[28px]">
+              Antes de ir
+            </h2>
+            <dl className="mt-4 text-[15px] leading-6">
+              {antesDeIr.map(({ dato, valor }) => (
+                <div
+                  key={dato}
+                  className="grid grid-cols-[88px_minmax(0,1fr)] gap-3 border-t border-[var(--color-arena-borde)] py-2.5"
+                >
+                  <dt>{dato}</dt>
+                  <dd className="font-bold text-[var(--color-primary)]">
+                    {valor}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {/*
+              Un link y no un mapa embebido: abre la app del teléfono y no
+              suma dependencias.
+            */}
+            {hrefComoLlegar ? (
+              <a
+                href={hrefComoLlegar}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--color-primary)] px-4 text-sm font-bold text-[var(--color-primary)] transition duration-200 ease-out hover:bg-[var(--color-surface)]"
+              >
+                Cómo llegar <span aria-hidden="true">↗</span>
+              </a>
+            ) : null}
+          </div>
         </div>
       </section>
 
+      <section className="bg-[var(--color-mar)] py-9 sm:py-12">
+        <div className="mx-auto w-full max-w-6xl px-4">
+          <SeccionPreguntas actividadId={actividad.id} />
+        </div>
+      </section>
+
+      {/* pb extra en celular: la barra fija de contacto no tapa nada. */}
+      <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-9 sm:pt-12 lg:pb-14">
+        <SeccionValoraciones actividadId={actividad.id} />
+
+        {/* Descubrimiento relacionado */}
+        {masDelPublicador.length > 0 ? (
+          <section
+            className="mt-12"
+            aria-labelledby="mas-del-publicador-titulo"
+          >
+            <SectionHeader
+              eyebrow="Del mismo publicador"
+              title={`Más de ${actividad.perfilPublicadorNombre ?? "este publicador"}`}
+              titleId="mas-del-publicador-titulo"
+              action={
+                actividad.perfilPublicadorId ? (
+                  <AppLinkButton
+                    href={`/explorar?perfilPublicadorId=${actividad.perfilPublicadorId}`}
+                    variant="secondary"
+                    size="sm"
+                  >
+                    Ver todas
+                  </AppLinkButton>
+                ) : undefined
+              }
+            />
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4">
+              {masDelPublicador.map((relacionada) => (
+                <SocialActivityCard
+                  key={relacionada.id}
+                  actividad={relacionada}
+                  variante="compacta"
+                />
+              ))}
+            </div>
+          </section>
+        ) : null}
+        {/*
+          El grupo (script 38): el espacio de quienes van. El
+          contenido solo lo trae el backend para miembros, así que
+          acá no se filtra nada — no hay nada que filtrar.
+        */}
+        <section className="mt-12" aria-labelledby="grupo-titulo">
+          <SectionHeader
+            eyebrow="Grupo"
+            title="Para quienes vienen"
+            description="Los avisos de quien organiza, y un lugar para responderlos."
+            titleId="grupo-titulo"
+          />
+          <GrupoDeActividad
+            actividadId={actividad.id}
+            actividadTitulo={actividad.titulo}
+          />
+        </section>
+        {similares.length > 0 ? (
+          <section className="mt-12" aria-labelledby="similares-titulo">
+            <SectionHeader
+              eyebrow="Para seguir descubriendo"
+              title={
+                actividad.ciudadNombre
+                  ? `Similares en ${actividad.ciudadNombre}`
+                  : "Actividades similares"
+              }
+              titleId="similares-titulo"
+              action={
+                <AppLinkButton
+                  href={volverAExplorarHref}
+                  variant="secondary"
+                  size="sm"
+                >
+                  Explorar más
+                </AppLinkButton>
+              }
+            />
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4">
+              {similares.map((relacionada) => (
+                <SocialActivityCard
+                  key={relacionada.id}
+                  actividad={relacionada}
+                  variante="compacta"
+                />
+              ))}
+            </div>
+          </section>
+        ) : null}
+      </div>
+
       {/* Barra sticky de contacto en mobile: el paso de conversión principal
           queda siempre a mano, por encima de la navegación inferior. */}
-      <div data-barra-accion-mobile className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,61,94,0.10)] backdrop-blur-lg lg:hidden">
+      <div
+        data-barra-accion-mobile
+        className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,61,94,0.10)] backdrop-blur-lg lg:hidden"
+      >
         {/*
           pl deja libre la esquina donde flota Dondi (56px + aire), que en
           mobile vive a la izquierda: sin eso el botón tapaba el precio.
@@ -757,7 +704,7 @@ async function cargarContextoDelPost(actividad: ActividadDetalle): Promise<{
       */
       actividad.perfilPublicadorId
         ? obtenerImagenesPerfilPublicador(actividad.perfilPublicadorId).catch(
-            () => []
+            () => [],
           )
         : Promise.resolve([]),
     ]);
@@ -768,11 +715,13 @@ async function cargarContextoDelPost(actividad: ActividadDetalle): Promise<{
 
   const idsYaMostrados = new Set(masDelPublicador.map((otra) => otra.id));
   const similares = (respuestaSimilares?.contenido ?? [])
-    .filter((otra) => otra.slug !== actividad.slug && !idsYaMostrados.has(otra.id))
+    .filter(
+      (otra) => otra.slug !== actividad.slug && !idsYaMostrados.has(otra.id),
+    )
     .slice(0, 3);
 
   const logoPublicadorUrl = construirUrlImagenBackend(
-    imagenesPerfil.find((imagen) => imagen.tipoImagen === "LOGO")?.url
+    imagenesPerfil.find((imagen) => imagen.tipoImagen === "LOGO")?.url,
   );
 
   return { masDelPublicador, similares, logoPublicadorUrl };
@@ -800,7 +749,7 @@ function SocialProofFila({
     socialProof.valoracionPromedio !== undefined
   ) {
     senales.push(
-      `★ ${socialProof.valoracionPromedio.toFixed(1)} (${socialProof.cantidadValoraciones ?? 0})`
+      `★ ${socialProof.valoracionPromedio.toFixed(1)} (${socialProof.cantidadValoraciones ?? 0})`,
     );
   }
 
@@ -808,7 +757,7 @@ function SocialProofFila({
     senales.push(
       socialProof.cantidadQuierenProbar === 1
         ? "1 persona quiere probarla"
-        : `${socialProof.cantidadQuierenProbar} personas quieren probarla`
+        : `${socialProof.cantidadQuierenProbar} personas quieren probarla`,
     );
   }
 
@@ -816,7 +765,7 @@ function SocialProofFila({
     senales.push(
       socialProof.cantidadFavoritos === 1
         ? "1 guardado"
-        : `${socialProof.cantidadFavoritos} guardados`
+        : `${socialProof.cantidadFavoritos} guardados`,
     );
   }
 
@@ -824,7 +773,7 @@ function SocialProofFila({
     senales.push(
       socialProof.cantidadLikesFotos === 1
         ? "1 me gusta en fotos"
-        : `${socialProof.cantidadLikesFotos} me gusta en fotos`
+        : `${socialProof.cantidadLikesFotos} me gusta en fotos`,
     );
   }
 
@@ -832,7 +781,7 @@ function SocialProofFila({
     senales.push(
       socialProof.cantidadPersonasEntrenaron30Dias === 1
         ? "1 persona entrenó acá este mes"
-        : `${socialProof.cantidadPersonasEntrenaron30Dias} personas entrenaron acá este mes`
+        : `${socialProof.cantidadPersonasEntrenaron30Dias} personas entrenaron acá este mes`,
     );
   }
 
@@ -841,7 +790,7 @@ function SocialProofFila({
   }
 
   return (
-    <p className="px-2 pt-3 text-sm font-semibold text-[var(--color-muted)] sm:px-3">
+    <p className="pt-3 text-sm font-semibold text-[var(--color-muted)]">
       {senales.join(" · ")}
     </p>
   );
@@ -867,7 +816,7 @@ function IconoUbicacion() {
 
 function formatearRangoEdad(
   edadMinima?: number | null,
-  edadMaxima?: number | null
+  edadMaxima?: number | null,
 ): string | null {
   if (edadMinima != null && edadMaxima != null) {
     return `De ${edadMinima} a ${edadMaxima} años`;

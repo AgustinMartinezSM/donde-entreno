@@ -1,5 +1,5 @@
 import { AvisoArranque } from "../feedback/AvisoArranque";
-import { Header } from "../layout/Header";
+import { MarcoHeader } from "../layout/MarcoHeader";
 
 /*
   Primitivas de skeleton (Fase 1 de la etapa social): carga moderna en
@@ -52,15 +52,23 @@ export function SkeletonGrillaActividades({ cantidad = 6 }: { cantidad?: number 
   estático, así no parpadea entre skeleton y página) y el contenido es
   fantasma.
 */
-export function SkeletonPagina({ children }: { children?: React.ReactNode }) {
+export function SkeletonPagina({
+  children,
+  cabecera,
+}: {
+  children?: React.ReactNode;
+  /* La cabecera real de la página: se ve al instante y nada salta. */
+  cabecera?: React.ReactNode;
+}) {
   return (
     <main
-      className="min-h-screen text-[var(--color-text)]"
+      className="min-h-screen overflow-x-clip text-[var(--color-text)]"
       aria-busy="true"
       aria-label="Cargando"
     >
-      <section className="mx-auto w-full max-w-6xl px-4 py-6">
-        <Header />
+      <MarcoHeader />
+      {cabecera}
+      <section className="mx-auto w-full max-w-6xl px-4 pb-6">
         <AvisoArranque className="mt-6" />
         <div className="mt-8">{children}</div>
       </section>

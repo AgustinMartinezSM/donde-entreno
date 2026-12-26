@@ -1,6 +1,5 @@
 import type { Deporte } from "../../types/deporte";
 import { AppButton } from "../ui/AppButton";
-import { SectionHeader } from "../ui/SectionHeader";
 import { SportCatalogCard } from "./SportCatalogCard";
 
 type SportsCategoryGroupProps = {
@@ -26,17 +25,14 @@ export function SportsCategoryGroup({
 }: SportsCategoryGroupProps) {
   return (
     <section>
-      <SectionHeader
-        title={titulo}
-        description={
-          totalDeportes === 1
-            ? "1 deporte disponible"
-            : `${totalDeportes} deportes disponibles`
-        }
-        className="mb-4"
-      />
+      <h3 className="mb-3 text-lg font-bold text-[var(--color-primary)] sm:text-xl">
+        {titulo}{" "}
+        <span className="text-sm font-medium text-[var(--color-muted)]">
+          {totalDeportes}
+        </span>
+      </h3>
 
-      <div id={idGrilla} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div id={idGrilla} className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         {deportes.map((deporte) => (
           <SportCatalogCard key={deporte.id} deporte={deporte} />
         ))}

@@ -6,6 +6,7 @@ import { AppButton } from "../ui/AppButton";
 type ContactoDeEjemploProps = {
   /* El mensaje que se abriría en WhatsApp con un contacto real. */
   mensaje: string;
+  corto?: boolean;
   className: string;
 };
 
@@ -15,6 +16,7 @@ type ContactoDeEjemploProps = {
 */
 export function ContactoDeEjemplo({
   mensaje,
+  corto = false,
   className,
 }: ContactoDeEjemploProps) {
   const dialogoRef = useRef<HTMLDialogElement | null>(null);
@@ -26,7 +28,7 @@ export function ContactoDeEjemplo({
         onClick={() => dialogoRef.current?.showModal()}
         className={className}
       >
-        Contactar por WhatsApp
+        {corto ? "WhatsApp" : "Contactar por WhatsApp"}
       </button>
 
       <dialog

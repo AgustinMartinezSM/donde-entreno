@@ -1,9 +1,10 @@
+import { CabeceraLugar } from "../../../components/costa/CabeceraLugar";
 import { Skeleton, SkeletonPagina } from "../../../components/ui/Skeleton";
 
 /* Skeleton del detalle: identidad + carrusel + acciones + texto. */
 export default function Loading() {
   return (
-    <SkeletonPagina>
+    <SkeletonPagina cabecera={<CabeceraLugar lugar="centro" />}>
       <div className="mx-auto w-full max-w-4xl">
         <div className="flex items-center gap-3">
           <Skeleton className="h-12 w-12 rounded-full" />

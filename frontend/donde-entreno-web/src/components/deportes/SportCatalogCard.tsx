@@ -1,54 +1,38 @@
 import Image from "next/image";
 import Link from "next/link";
-import { obtenerImagenFallbackActividad } from "../../lib/activityImages";
+import {
+  obtenerBadgeStoryDeporte,
+  obtenerImagenFallbackActividad,
+} from "../../lib/activityImages";
 import type { Deporte } from "../../types/deporte";
 
 type SportCatalogCardProps = {
   deporte: Deporte;
 };
 
+/* Ícono y nombre: con fotos grandes, el catálogo medía 17 pantallas de celular. */
 export function SportCatalogCard({ deporte }: SportCatalogCardProps) {
-  const imagen = obtenerImagenFallbackActividad({
-    deporteSlug: deporte.slug,
-  });
+  const badge = obtenerBadgeStoryDeporte(deporte.slug);
 
   return (
     <Link
       href={`/explorar?deporteSlug=${encodeURIComponent(deporte.slug)}&page=0`}
-      className="group overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[var(--color-border-accent)] hover:shadow-[0_18px_45px_rgba(12,52,80,0.13)] active:scale-[0.98]"
+      className="group flex min-h-[76px] items-center gap-2 rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] p-2 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)] active:scale-[0.98] sm:gap-4 sm:p-4"
     >
-      <div className="relative h-44 overflow-hidden bg-[var(--color-info-soft)] sm:h-48">
+      <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full transition duration-200 ease-out group-hover:-rotate-6 group-hover:scale-110 sm:h-16 sm:w-16">
         <Image
-          src={imagen}
+          src={
+            badge ?? obtenerImagenFallbackActividad({ deporteSlug: deporte.slug })
+          }
           alt=""
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
-          className="object-cover transition duration-300 ease-out group-hover:scale-105"
+          sizes="64px"
+          className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0F3D5E]/45 via-[#0F3D5E]/8 to-transparent" />
-
-        {deporte.categoriaNombre ? (
-          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-[var(--color-brand)] shadow-sm">
-            {deporte.categoriaNombre}
-          </span>
-        ) : null}
-      </div>
-
-      <div className="p-4">
-        <h3 className="text-xl font-extrabold text-[var(--color-primary)]">
-          {deporte.nombre}
-        </h3>
-
-        {deporte.descripcion ? (
-          <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--color-muted)]">
-            {deporte.descripcion}
-          </p>
-        ) : null}
-
-        <div className="mt-4 inline-flex rounded-full bg-[var(--color-success-soft)] px-3 py-1 text-xs font-bold text-[var(--color-success)] transition duration-200 ease-out group-hover:bg-[var(--color-brand)] group-hover:text-white">
-          Ver actividades
-        </div>
-      </div>
+      </span>
+      <span className="min-w-0 hyphens-auto break-words font-display text-[13px] font-bold leading-tight text-[var(--color-primary)] sm:text-lg">
+        {deporte.nombre}
+      </span>
     </Link>
   );
 }

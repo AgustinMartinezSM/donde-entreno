@@ -12,7 +12,7 @@ import { HomePreferenciasChips } from "../components/home/HomePreferenciasChips"
 import { HomePublishCta } from "../components/home/HomePublishCta";
 import { HomeQuienesDanClases } from "../components/home/HomeQuienesDanClases";
 import { SearchBar } from "../components/home/SearchBar";
-import { Header } from "../components/layout/Header";
+import { MarcoHeader } from "../components/layout/MarcoHeader";
 import { StatusMessage } from "../components/ui/StatusMessage";
 import { DEFAULT_CITY_SLUG } from "../lib/ciudadActiva";
 import { leerMomentoYDia } from "../lib/costa";
@@ -104,13 +104,7 @@ export default async function Home({ searchParams }: HomeProps) {
   return (
     /* overflow-x-clip (y no hidden): hidden crea un scroll container y rompe el sticky del Header. */
     <main className="min-h-screen overflow-x-clip text-[var(--color-text)]">
-      {/*
-        contents en celular: el Header es sticky y dentro de una caja de su
-        mismo alto no tendría recorrido para quedarse pegado.
-      */}
-      <div className="contents max-sm:[&>header]:mx-0 sm:mx-auto sm:block sm:max-w-6xl sm:px-4 sm:py-5">
-        <Header />
-      </div>
+      <MarcoHeader />
 
       <CostaEnVivo
         key={ciudadSlug}

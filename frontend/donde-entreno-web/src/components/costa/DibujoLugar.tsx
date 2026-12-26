@@ -109,8 +109,6 @@ function Contenido({ lugar }: { lugar: Lugar }) {
         <>
           <Mar desde={148} />
           <Olas desde={-1200} hasta={2480} alturas={[[162, 0.5]]} />
-          <Lancha x={455} y={138} escala={0.9} />
-          <Lancha x={800} y={142} escala={0.75} />
           <path
             d="M-2000 180h2000q320-10 640 0t640 0h2000v21h-5280z"
             fill="var(--color-arena)"

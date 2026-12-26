@@ -17,7 +17,6 @@ import type {
 import type { Deporte } from "../../types/deporte";
 import { SectionHeader } from "../ui/SectionHeader";
 import { StatusMessage } from "../ui/StatusMessage";
-import { SurfaceCard } from "../ui/SurfaceCard";
 import { SportCatalogCard } from "./SportCatalogCard";
 import { SportsCategoryGroup } from "./SportsCategoryGroup";
 
@@ -210,7 +209,7 @@ export function SportsCatalog({ deportes }: SportsCatalogProps) {
   }
 
   return (
-    <div className="mt-10 space-y-12">
+    <div className="mt-6 space-y-10">
       <section className="rounded-[var(--radius-xl)] border border-[var(--color-border-soft)] bg-[var(--color-surface)]/85 p-4 shadow-[0_16px_40px_rgba(12,52,80,0.08)] sm:p-6">
         <div className="grid gap-4 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
           <div className="lg:col-span-3">
@@ -255,7 +254,8 @@ export function SportsCatalog({ deportes }: SportsCatalogProps) {
             ) : null}
           </div>
 
-          <div>
+          {/* En celular alcanza con buscar: el catálogo ya va por categoría. */}
+          <div className="max-sm:hidden">
             <label
               htmlFor="filtro-categoria"
               className="text-sm font-bold text-[var(--color-primary)]"
@@ -279,7 +279,7 @@ export function SportsCatalog({ deportes }: SportsCatalogProps) {
             </select>
           </div>
 
-          <div>
+          <div className="max-sm:hidden">
             <label
               htmlFor="filtro-deporte"
               className="text-sm font-bold text-[var(--color-primary)]"
@@ -305,7 +305,7 @@ export function SportsCatalog({ deportes }: SportsCatalogProps) {
             type="button"
             onClick={limpiarFiltros}
             disabled={!hayFiltrosActivos}
-            className="min-h-12 rounded-[18px] border border-[var(--color-border-accent)] bg-[var(--color-surface)] px-4 text-sm font-bold text-[var(--color-primary)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:bg-[var(--color-surface-soft)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+            className="min-h-12 rounded-[18px] border max-sm:disabled:hidden border-[var(--color-border-accent)] bg-[var(--color-surface)] px-4 text-sm font-bold text-[var(--color-primary)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:bg-[var(--color-surface-soft)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
           >
             Limpiar filtros
           </button>
@@ -322,12 +322,11 @@ export function SportsCatalog({ deportes }: SportsCatalogProps) {
       {mostrarPopulares ? (
         <section>
           <SectionHeader
-            eyebrow="Deportes populares"
-            title="Empezá por los más buscados"
+            title="Los más buscados"
             className="mb-4"
           />
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
             {deportesPopulares.map((deporte) => (
               <SportCatalogCard key={deporte.id} deporte={deporte} />
             ))}
@@ -335,10 +334,9 @@ export function SportsCatalog({ deportes }: SportsCatalogProps) {
         </section>
       ) : null}
 
-      <SurfaceCard as="section" variant="soft" className="p-4 sm:p-6">
+      <section className="-mx-4 bg-[var(--color-arena)] px-4 py-8 sm:mx-0 sm:rounded-[28px] sm:p-8">
         <SectionHeader
-          eyebrow="Todos los deportes"
-          title="Elegí una opción para explorar actividades"
+          title="Todos los deportes"
           className="mb-7"
         />
 
@@ -389,7 +387,7 @@ export function SportsCatalog({ deportes }: SportsCatalogProps) {
             })}
           </div>
         )}
-      </SurfaceCard>
+      </section>
     </div>
   );
 }

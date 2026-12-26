@@ -153,9 +153,8 @@ export function SeccionPreguntas({ actividadId }: { actividadId: number }) {
   return (
     <SurfaceCard as="section" id="preguntas" className="scroll-mt-6 p-6 sm:p-8">
       <SectionHeader
-        eyebrow="Consultas"
-        title="Preguntas y respuestas"
-        description="Preguntá en público: la respuesta del publicador queda para ayudar a la próxima persona."
+        title="Preguntale al profe"
+        description="La respuesta queda a la vista y ayuda a la próxima persona."
       />
 
       <form onSubmit={manejarPregunta} className="mt-5 flex flex-col gap-2 sm:flex-row">

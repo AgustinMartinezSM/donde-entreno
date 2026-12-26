@@ -1,7 +1,7 @@
 # Fase 10 — Descubrimiento inteligente (plan propuesto)
 
 Estado: **PROPUESTO**, pendiente de aprobación de Agustín.
-Roadmap: `docs/roadmap-social-dondeentreno.md` (Fase 10).
+Roadmap: `docs/historial/roadmap-social-dondeentreno.md` (Fase 10).
 
 El roadmap la define así: *match deportivo (test guiado + Dondi),
 comparador (sobre guardados), rankings semanales (del tracking), "para

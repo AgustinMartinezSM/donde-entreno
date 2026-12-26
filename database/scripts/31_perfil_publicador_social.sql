@@ -2,7 +2,7 @@
 -- Script 31 — Fase 5 social: el perfil del publicador
 -- actividad.destacada_orden + interacciones a nivel perfil
 -- ============================================================
--- Aditiva. Plan: docs/plan-fase5-perfil-publicador.md
+-- Aditiva. Plan: docs/historial/plan-fase5-perfil-publicador.md
 --
 -- Las dos columnas nacen NULL, así que el código desplegado hoy
 -- sigue funcionando igual mientras esta migración está aplicada y

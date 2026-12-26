@@ -4,7 +4,7 @@
   decisión de producto es que entrar te deje en la app, no encerrado en
   un panel; el espacio de publicador queda a un toque en el menú de
   cuenta. El admin sí va a su panel: es equipo interno y entra a
-  trabajar (decisión documentada en docs/bloque-contenido-visual-v1.md).
+  trabajar (decisión documentada en docs/historial/bloque-contenido-visual-v1.md).
 
   No confundir con obtenerRutaInicialPorRol, que sigue siendo "tu
   espacio según rol" para el fallback del proxy (un rol pisando una ruta

@@ -3,7 +3,7 @@
 -- ============================================================
 --
 -- La fuente de verdad de "Guardados" y "Tus deportes" pasa del
--- localStorage del dispositivo a la cuenta (docs/plan-sync-favoritos.md).
+-- localStorage del dispositivo a la cuenta (docs/historial/plan-sync-favoritos.md).
 --
 -- - UNIQUE por (usuario, actividad/deporte): guardar es idempotente.
 -- - ON DELETE CASCADE en los DOS lados: un favorito es de la relacion —

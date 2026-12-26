@@ -20,7 +20,7 @@ import org.hibernate.boot.model.FunctionContributor;
  * llama a {@code unaccent(...)} (los tests unitarios mockean el repo y
  * no la disparan; los IT corren contra PostgreSQL real con la extension).
  *
- * Ver docs/plan-busqueda-sin-tildes.md
+ * Ver docs/historial/plan-busqueda-sin-tildes.md
  */
 public class UnaccentFunctionContributor implements FunctionContributor {
 

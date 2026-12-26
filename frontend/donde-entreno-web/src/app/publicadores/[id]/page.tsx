@@ -59,7 +59,7 @@ import { EventoCard } from "../../../components/eventos/EventoCard";
   existían en el backend (listado público de perfiles, imágenes públicas
   del perfil y actividades filtradas por publicador).
 
-  Deuda documentada en docs/social-sports-experience.md: endpoint de
+  Deuda documentada en docs/historial/social-sports-experience.md: endpoint de
   detalle individual, slug amigable y contador público de seguidores.
 */
 

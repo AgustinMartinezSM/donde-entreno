@@ -1,6 +1,6 @@
 # Plan Fase 5a — Cambio de contraseña logueado (sin proveedor de email, sin migración)
 
-Estado: **aprobado por Agustín con las 4 recomendaciones (2026-08-21) e implementado tal cual**. Bloque: `docs/bloque-contenido-visual-v1.md`.
+Estado: **aprobado por Agustín con las 4 recomendaciones (2026-08-21) e implementado tal cual**. Bloque: `docs/historial/bloque-contenido-visual-v1.md`.
 
 ## Qué es y qué no es
 

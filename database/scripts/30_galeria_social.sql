@@ -3,7 +3,7 @@
 -- comentario_imagen + foto_guardada + columnas en imagen
 -- + ALTER del CHECK de reporte (tipo COMENTARIO)
 -- ============================================================
--- Aditiva. Plan: docs/plan-fase4-galeria-social.md
+-- Aditiva. Plan: docs/historial/plan-fase4-galeria-social.md
 --
 -- PRE:
 --   SELECT COUNT(*) FROM information_schema.tables

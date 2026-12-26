@@ -4,7 +4,7 @@
 -- ADITIVO PURO: una tabla nueva y nada más. No toca ningún CHECK
 -- existente (a diferencia de los scripts 29, 30, 34, 35 y 36, que
 -- tuvieron que reescribir el de `reporte.tipo_objeto`).
--- Plan: docs/plan-reacciones.md
+-- Plan: docs/historial/plan-reacciones.md
 --
 -- Mismo molde que `me_gusta_imagen` (bloque 14): la fila existe o no
 -- existe. Sin tipo de reacción — una sola, "me gusta" — porque un set

@@ -3,7 +3,7 @@
 -- interes_actividad + valoracion + pregunta_actividad
 -- + ALTER del CHECK de reporte (tipos nuevos)
 -- ============================================================
--- Aditiva. Plan: docs/plan-fase3-confianza.md
+-- Aditiva. Plan: docs/historial/plan-fase3-confianza.md
 --
 -- PRE:
 --   SELECT COUNT(*) FROM information_schema.tables

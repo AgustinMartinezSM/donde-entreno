@@ -1,8 +1,8 @@
 # Plan — "Mi perfil" intuitivo (desktop y mobile)
 
 > **Para el chat que tome este bloque**: este documento es el punto de
-> partida completo. Leer también CLAUDE.md (reglas y decisiones
-> cerradas) y `docs/mi-cuenta-perfil-deportivo.md` (el diseño vigente de
+> partida completo. Leer también las reglas del proyecto (reglas y decisiones
+> cerradas) y `docs/historial/mi-cuenta-perfil-deportivo.md` (el diseño vigente de
 > `/mi-cuenta`). El disparador fue un hallazgo real del smoke del
 > 2026-08-19, abajo. **Antes de codear: proponer el diseño elegido a
 > Agustín** — este doc deja opciones con recomendación, no un diseño
@@ -131,5 +131,5 @@ menú desktop):
 ## 8. Fuera de alcance
 
 - Permisos/roles del backend, perfil público de usuario, editar perfil
-  (sin endpoint), colecciones — backlog de `docs/mi-cuenta-perfil-deportivo.md` §5.
+  (sin endpoint), colecciones — backlog de `docs/historial/mi-cuenta-perfil-deportivo.md` §5.
 - Cambios al panel interno de administración más allá del punto 4 de §6.

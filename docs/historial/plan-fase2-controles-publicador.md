@@ -1,8 +1,8 @@
 # Plan — Fase 2: controles del publicador sobre sus imágenes
 
-> Fase 2 del bloque visual (`docs/bloque-contenido-visual-v1.md`).
+> Fase 2 del bloque visual (`docs/historial/bloque-contenido-visual-v1.md`).
 > Backend **sin migración** + su frontend. Este plan se presenta ANTES
-> de codear (regla 8 de CLAUDE.md). Base técnica: el diagnóstico de
+> de codear. Base técnica: el diagnóstico de
 > Fase 0 (§A/§B del doc del bloque) — la tabla `imagen` ya tiene
 > `orden`, `activa`, tipos y estados; faltan endpoints.
 

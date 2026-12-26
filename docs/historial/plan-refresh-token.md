@@ -6,7 +6,7 @@ La sesión vive en `sessionStorage`: muere al cerrar la pestaña y no existe
 en una pestaña nueva. El access token dura 60 minutos y no hay forma de
 renovarlo: pasada la hora, la persona re-tipea la contraseña. Es la
 fricción más repetida del producto (se sufrió dos veces solo en la
-verificación del 18/08) y `docs/social-sports-experience.md` la lista como
+verificación del 18/08) y `docs/historial/social-sports-experience.md` la lista como
 deuda desde la V2.
 
 ## 2. La restricción que ordena todo el diseño

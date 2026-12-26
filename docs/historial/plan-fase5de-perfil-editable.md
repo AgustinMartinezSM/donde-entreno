@@ -2,7 +2,7 @@
 
 Estado: **propuesto, pendiente de aprobación de Agustín**. Cierra los
 gates #3 (nombre público del publicador) y el pendiente 5d del bloque
-(`docs/bloque-contenido-visual-v1.md`). **5d trae la primera migración
+(`docs/historial/bloque-contenido-visual-v1.md`). **5d trae la primera migración
 del bloque**: nada se aplica en Supabase sin tu autorización expresa, y
 como siempre va ANTES que el código que la usa.
 

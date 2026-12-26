@@ -24,7 +24,7 @@ import java.util.UUID;
 /**
  * Emision, rotacion y revocacion de refresh tokens opacos.
  *
- * Las tres garantias del diseño (docs/plan-refresh-token.md):
+ * Las tres garantias del diseño (docs/historial/plan-refresh-token.md):
  * - El token en claro NUNCA se persiste: solo su SHA-256. Un dump de la
  *   tabla no autentica a nadie.
  * - Cada uso rota: el token consumido queda marcado y sale uno nuevo de

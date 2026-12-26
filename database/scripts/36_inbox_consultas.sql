@@ -3,7 +3,7 @@
 -- ============================================================
 -- Aditiva salvo el CHECK de reporte, que hay que reescribir porque
 -- ENUMERA valores (mismo costo conocido de los scripts 29, 30, 34 y 35).
--- Plan: docs/plan-inbox-consultas.md
+-- Plan: docs/historial/plan-inbox-consultas.md
 --
 -- Por qué tablas nuevas y no `pregunta_actividad`: esa es PÚBLICA y de
 -- un solo ida y vuelta (un campo pregunta y un campo respuesta). Es la

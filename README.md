@@ -1,5 +1,7 @@
 # DondeEntreno
 
+[![Pruebas](https://github.com/AgustinMartinezSM/donde-entreno/actions/workflows/pruebas.yml/badge.svg?branch=main)](https://github.com/AgustinMartinezSM/donde-entreno/actions/workflows/pruebas.yml)
+
 Plataforma web para encontrar dónde entrenar en tu ciudad: clubes, gimnasios, profesores
 independientes y actividades deportivas, con horarios, precios, ubicación y contacto.
 
@@ -8,9 +10,10 @@ el buscador.
 
 **Sitio:** [donde-entreno-web.vercel.app](https://donde-entreno-web.vercel.app)
 
-> El frontend está en Vercel y la API en Render. Si la API está dormida o detenida, las páginas
-> abren pero los listados quedan cargando. La aplicación completa también
-> [se puede correr en local](#cómo-correrlo-en-local).
+![El inicio, una actividad y el perfil de un club, en celular](docs/imagenes/celular.png)
+
+> La API está en un plan gratuito que la duerme si nadie la usa. Las páginas principales abren igual,
+> porque salen de una caché. Ingresar o buscar puede tardar un par de minutos la primera vez.
 
 ## Estado
 
@@ -57,11 +60,17 @@ Lo que falta está en [Pendientes](#pendientes).
   backend lo detecta.
 - **Permisos en el servidor:** las rutas de administrador y de publicador exigen su rol, y hay
   pruebas de que un publicador no puede ver los datos de otro.
-- **Moderación previa:** actividades, cambios e imágenes pasan por revisión antes de ser públicos.
+- **Moderación previa:** las actividades nuevas y los cambios importantes se revisan antes de ser
+  públicos. Las fotos se publican al instante y se pueden dar de baja.
+- **Páginas que abren aunque la API duerma:** el servidor de Next guarda la última respuesta buena y
+  la renueva por detrás.
 - **Asistente con respaldo:** Dondi funciona con reglas propias. Google Gemini es opcional y viene
   apagado; si falla o se agota la cuota, responde el motor propio. La conversación no se guarda en
   el servidor.
 - **Límites de uso** en el asistente, para evitar abusos.
+
+El porqué de cada una, lo que se descartó y lo que cuesta está en
+[Decisiones técnicas](docs/decisiones.md).
 
 ## Cómo correrlo en local
 
@@ -133,15 +142,16 @@ Las claves van en variables de entorno, nunca en el repositorio.
 
 ## Pruebas
 
-| Qué | Comando | Resultado al 25/12/2026 |
-|---|---|---|
-| Unitarias del backend | `./mvnw test` | 607 de 607 |
-| Integración del backend | `./mvnw verify -Pintegration-local` | 144 de 145 |
-| Frontend | `npm run typecheck`, `npm run lint`, `npm run build` | Sin errores |
+GitHub Actions corre todo en cada cambio: las unitarias del backend, las de integración contra un
+PostgreSQL creado desde cero con los scripts, y los tipos, lint, pruebas y compilación del frontend.
 
-Las de integración escriben datos, así que solo aceptan una base local. Usan las variables de
-arriba más `DONDEENTRENO_TEST_DB_USERNAME` y `DONDEENTRENO_TEST_DB_PASSWORD`. La que falla
-(`PulsoIT`) espera algún usuario activo, y una base recién creada no tiene ninguno.
+```bash
+./mvnw test                          # backend, unitarias
+./mvnw verify -Pintegration-local    # backend, contra PostgreSQL local
+npm test                             # frontend
+```
+
+Qué cubre cada una y qué falta está en [Pruebas](docs/pruebas.md).
 
 ## Estructura
 
@@ -149,7 +159,7 @@ arriba más `DONDEENTRENO_TEST_DB_USERNAME` y `DONDEENTRENO_TEST_DB_PASSWORD`. L
 backend/donde-entreno-api/donde-entreno-api   API REST
 frontend/donde-entreno-web                    Sitio web
 database/scripts                              Esquema, datos de ejemplo y migraciones
-docs                                          Planes y notas de cada etapa
+docs                                          Arquitectura, decisiones, pruebas y despliegue
 ```
 
 ## Pendientes
@@ -158,12 +168,9 @@ docs                                          Planes y notas de cada etapa
 - Dominio propio y emails de la plataforma.
 - Corregir el alta automática del primer administrador (`DONDEENTRENO_BOOTSTRAP_SUPER_ADMIN_*`), que
   falla en una base nueva.
-- Pruebas automáticas del frontend.
-- Integración continua, para correr todo en cada cambio.
-- Actualizar dependencias del frontend con avisos de seguridad.
+- Pruebas de los componentes y de los recorridos en el navegador.
 
-El detalle técnico está en
-[`docs/freno-pendientes-2026-08.md`](docs/freno-pendientes-2026-08.md).
+La documentación completa está en [`docs`](docs/README.md).
 
 ## Autor
 

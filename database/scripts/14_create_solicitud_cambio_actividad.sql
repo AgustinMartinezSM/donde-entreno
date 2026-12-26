@@ -13,7 +13,7 @@
 -- aprobadas o rechazadas no se borran.
 --
 -- Migracion aditiva: no modifica tablas existentes.
--- Ver docs/plan-solicitud-cambio-actividad.md
+-- Ver docs/historial/plan-solicitud-cambio-actividad.md
 -- ============================================================
 
 CREATE TABLE solicitud_cambio_actividad (

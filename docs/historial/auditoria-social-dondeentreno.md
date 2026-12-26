@@ -2,7 +2,7 @@
 
 Auditoría hecha sobre el código real (entidades, controllers, rutas y
 componentes verificados en el repo; nada asumido por memoria). Base del
-roadmap social (`docs/roadmap-social-dondeentreno.md`).
+roadmap social (`docs/historial/roadmap-social-dondeentreno.md`).
 
 Leyenda: ✅ completo · 🟡 parcial · ❌ inexistente.
 
@@ -107,7 +107,7 @@ Leyenda: ✅ completo · 🟡 parcial · ❌ inexistente.
   si existe; ilustración por deporte si no). ❌ imagen OG generada
   (tipo card visual). 🟡 landings por deporte/ciudad: existen como
   rutas dinámicas pero con el **soft-404 conocido**
-  (`docs/nota-soft-404-landings.md`); no hay landing "social" por
+  (`docs/historial/nota-soft-404-landings.md`); no hay landing "social" por
   deporte+ciudad.
 
 ## H. Configuración / Ajustes — ❌ NO HAY CENTRO
@@ -144,7 +144,7 @@ Leyenda: ✅ completo · 🟡 parcial · ❌ inexistente.
   favoritos, feed, sugeridos, nav) — no sistemáticos (detalle, perfil,
   galerías y Home completa sin skeleton).
 - **Normas / legal**: ❌ nada (ni rutas ni footer link). Draft nuevo
-  en `docs/normas-comunidad-draft.md`.
+  en `docs/historial/normas-comunidad-draft.md`.
 - **Métricas / analytics**: las métricas del publicador son **solo
   conteos** (actividades, pendientes, seguidores, fotos en
   moderación). **No hay tracking de vistas ni de clicks** (WhatsApp,

@@ -5,7 +5,7 @@
 
   Qué hace, en orden:
   1. Trae favoritos y deportes del backend (la fuente de verdad).
-  2. SIEMBRA ÚNICA (decisión de Agustín, docs/plan-sync-favoritos.md):
+  2. SIEMBRA ÚNICA (decisión de Agustín, docs/historial/plan-sync-favoritos.md):
      si la cuenta no tiene NADA en el backend y este dispositivo sí
      tiene datos locales de esa cuenta (de la era pre-sync), los sube
      una sola vez. Si el backend ya tiene algo, gana el backend — así un

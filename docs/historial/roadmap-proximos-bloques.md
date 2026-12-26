@@ -19,16 +19,16 @@ publicadores, confianza, detalle, Home y señales sociales básicas.
 ## El ranking
 
 1. **Mi Perfil / navegación por rol V2** — ✅ **CERRADO en producción**
-   (`7099d14`, smoke OK; `docs/mi-perfil-navegacion-v2.md`). "Mi
+   (`7099d14`, smoke OK; `docs/historial/mi-perfil-navegacion-v2.md`). "Mi
    perfil" = espacio personal; "Espacio publicador" = opción separada.
 2. **Refresh token completo frontend + producción** — ✅ grueso **en
    producción con smoke cerrado** (`75fa5c4`;
-   `docs/plan-refresh-token.md`). Queda pulido fino de experiencia de
+   `docs/historial/plan-refresh-token.md`). Queda pulido fino de experiencia de
    sesión, no arquitectura.
 3. **Contenido visual / Media Center / Fotos reales V1** — logos,
    portada, imagen principal, galerías por actividad, orden, estados,
    aprobación, previews, fallbacks. *Diagnóstico hecho en
-   `docs/bloque-contenido-visual-v1.md` (Fase 0).*
+   `docs/historial/bloque-contenido-visual-v1.md` (Fase 0).*
 4. **Modo oscuro base** — apariencia Sistema/Claro/Oscuro, azul noche
    de marca, sin negro puro.
 5. **Login UX V1** — redirección a Home para usuario/publicador,
@@ -66,6 +66,6 @@ publicadores, confianza, detalle, Home y señales sociales básicas.
 ## Cruce con pendientes técnicos
 
 Siguen vivos fuera del ranking: el motor local del asistente que no
-cede ante barrios/días (A3 de CLAUDE.md), el hero con foto real de Mar
-del Plata (necesita asset aprobado), y las deudas menores de CLAUDE.md
+cede ante barrios/días (A3), el hero con foto real de Mar
+del Plata (necesita asset aprobado), y las deudas menores
 §E. Al elegir bloque, mirar los dos listados.

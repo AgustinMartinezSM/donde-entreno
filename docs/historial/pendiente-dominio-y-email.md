@@ -27,13 +27,13 @@ infraestructura externa se abre después.
 ## Lo que este bloque desbloquearía cuando se abra
 
 - **5b/5c del bloque visual**: el diagnóstico ya está hecho
-  (`docs/bloque-contenido-visual-v1.md` §4 BIS) — `email_verificado`
+  (`docs/historial/bloque-contenido-visual-v1.md` §4 BIS) — `email_verificado`
   existe y YA gatea el login vía `isEnabled()` (el registro lo fuerza a
   true), así que la verificación real arranca por ahí. El gate #2 del
   bloque (verificación estricta vs laxa por rol) se decide recién
   entonces.
 - **La nota de localStorage del refresh token**: el plan
-  (`docs/plan-refresh-token.md`) dejó escrito que con dominio propio se
+  (`docs/historial/plan-refresh-token.md`) dejó escrito que con dominio propio se
   reevalúa cookie HttpOnly/BFF — Vercel y Render dejarían de ser
   dominios de terceros entre sí.
 - `NEXT_PUBLIC_SITE_URL`, sitemap/robots/OG y los orígenes de CORS

@@ -2,7 +2,7 @@
 -- Script 26 — Check-in "Entrené acá" (entrenamiento_usuario)
 -- ============================================================
 -- Aditiva pura: tabla nueva, el código desplegado la ignora
--- (migración ANTES que código). Plan: docs/plan-valoraciones-a-checkin.md
+-- (migración ANTES que código). Plan: docs/historial/plan-valoraciones-a-checkin.md
 --
 -- Sin UNIQUE (usuario, actividad): se puede entrenar muchas veces.
 -- La regla "1 check-in por actividad por día" es del service, validada

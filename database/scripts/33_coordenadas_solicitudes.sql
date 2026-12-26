@@ -3,7 +3,7 @@
 -- ============================================================
 -- Aditiva pura: cuatro columnas nullable. El código desplegado hoy
 -- las ignora (migración ANTES que código).
--- Plan: docs/plan-fase7-mapa-cercania.md
+-- Plan: docs/historial/plan-fase7-mapa-cercania.md
 --
 -- Por qué acá y no solo en `ubicacion`: la tabla `ubicacion` YA tiene
 -- latitud/longitud desde el schema original, pero el publicador carga

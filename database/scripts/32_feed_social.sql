@@ -4,7 +4,7 @@
 -- ============================================================
 -- Aditiva: tabla nueva, nada existente cambia de forma. El código
 -- desplegado hoy la ignora (migración ANTES que código).
--- Plan: docs/plan-fase6-feed-social.md
+-- Plan: docs/historial/plan-fase6-feed-social.md
 --
 -- PRE:
 --   SELECT COUNT(*) FROM information_schema.tables

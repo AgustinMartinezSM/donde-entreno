@@ -2,9 +2,9 @@
 
 Estado: **oficial desde 2026-08-24** (prompt maestro de Agustín).
 Reemplaza como norte al roadmap anterior de bloques
-(`docs/roadmap-proximos-bloques.md`, que queda como histórico).
-Auditoría de base: `docs/auditoria-social-dondeentreno.md`.
-Normas: `docs/normas-comunidad-draft.md`.
+(`docs/historial/roadmap-proximos-bloques.md`, que queda como histórico).
+Auditoría de base: `docs/historial/auditoria-social-dondeentreno.md`.
+Normas: `docs/historial/normas-comunidad-draft.md`.
 
 ## Visión
 
@@ -138,7 +138,7 @@ validate no arranca (lo cazó el IT). Alcance original:
 ✅ **CERRADA EN PRODUCCIÓN** (smoke de Agustín OK 2026-08-24; script 30
 aplicado por él; backend `3b59493` + frontend `2517c39`). Detalle y
 hallazgos en
-`docs/plan-fase4-galeria-social.md` — incluido el que destaparon los
+`docs/historial/plan-fase4-galeria-social.md` — incluido el que destaparon los
 ITs: al sacar la compuerta previa, `rechazar()` seguía exigiendo
 PENDIENTE y el admin quedaba **sin ninguna forma de bajar una foto
 reportada**; la baja reactiva y las acciones directas del panel de
@@ -158,7 +158,7 @@ reportes entran en el mismo bloque.
 ### Fase 5 — Perfil publicador Instagram-like completo
 ✅ **CERRADA EN PRODUCCIÓN** (smoke de Agustín OK 2026-08-24; script 31
 aplicado por él; backend `cfc36e0` + frontend `8118a36`). Plan y
-hallazgos en `docs/plan-fase5-perfil-publicador.md`.
+hallazgos en `docs/historial/plan-fase5-perfil-publicador.md`.
 
 - Cabecera con stats reales (actividades, seguidores, fotos, promedio),
   cada uno navegando a su solapa y **ninguno dibujado sin dato**.
@@ -179,7 +179,7 @@ hallazgos en `docs/plan-fase5-perfil-publicador.md`.
 ### Fase 6 — Feed social V2
 ✅ **CERRADA EN PRODUCCIÓN** (smoke de Agustín OK 2026-08-24; script 32
 aplicado por él; backend `72f00fc` + frontend `bc73be7`). Plan y
-hallazgo en `docs/plan-fase6-feed-social.md`.
+hallazgo en `docs/historial/plan-fase6-feed-social.md`.
 
 - Tabla `feed_event` poblada por los flujos existentes (actividad
   aprobada, foto publicada, cambio aprobado), con **backfill** de las
@@ -202,7 +202,7 @@ hallazgo en `docs/plan-fase6-feed-social.md`.
 ### Fase 7 — Cercanía (el mapa quedó para después)
 ✅ **CERRADA EN PRODUCCIÓN** (smoke de Agustín OK 2026-08-24; script 33
 aplicado por él; backend `9411d42` + frontend `0ae069d`). Plan y
-hallazgos en `docs/plan-fase7-mapa-cercania.md`.
+hallazgos en `docs/historial/plan-fase7-mapa-cercania.md`.
 
 - **Carga de coordenadas**: el publicador pega el link de Google Maps
   (sin geocoding: es impreciso en direcciones argentinas y un pin mal
@@ -233,9 +233,9 @@ hallazgos en `docs/plan-fase7-mapa-cercania.md`.
    reacciones entraron después**, el 2026-08-25 (script 37, `3a2fc93`):
    un "me gusta" por novedad, en el perfil y en el feed. **Los eventos
    NO llevan reacción**: ya tienen "Me interesa", que es más accionable
-   (`docs/plan-reacciones.md`). De paso destapó y arregló un bug que dejaba el feed sin
+   (`docs/historial/plan-reacciones.md`). De paso destapó y arregló un bug que dejaba el feed sin
    guardar NINGÚN evento desde la Fase 6 (ver
-   `docs/plan-fase8-canales-novedades.md`).
+   `docs/historial/plan-fase8-canales-novedades.md`).
 2. ✅ **Inbox de consultas CERRADO EN PRODUCCIÓN** (smoke de Agustín OK
    2026-08-25; script 36 aplicado antes del deploy; backend `07e7fbd` +
    frontend `48e2c7a`). "Consultar sin dar tu teléfono" al lado del
@@ -248,7 +248,7 @@ hallazgos en `docs/plan-fase7-mapa-cercania.md`.
    ve ese mensaje y a lo sumo dos anteriores, y lo fija un IT.
    **Las respuestas rápidas guardadas NO entraron**: son Fase 11.
    Pendiente que importa: escribir la promesa de privacidad en
-   `/privacidad` y `/normas` (ver `docs/plan-inbox-consultas.md`).
+   `/privacidad` y `/normas` (ver `docs/historial/plan-inbox-consultas.md`).
 3. ✅ **Grupos por actividad CERRADOS EN PRODUCCIÓN** (smoke de Agustín
    OK 2026-08-25; script 38 aplicado antes del deploy; backend
    `e76c89e` + frontend `4975ae5`). El publicador avisa, los miembros
@@ -256,7 +256,7 @@ hallazgos en `docs/plan-fase7-mapa-cercania.md`.
    suma a nadie—, el grupo es **privado de sus miembros** (el contenido
    no sale del backend para quien no lo es, ni para un admin) y el
    dueño de la actividad lo ve porque es quien lo modera. Detalle en
-   `docs/plan-grupos-actividad.md`.
+   `docs/historial/plan-grupos-actividad.md`.
 4. Chat libre de grupos (V2) y realtime (V3, evaluar Supabase
    Realtime) — solo con la moderación probada. **La condición para
    reabrir V2 no es que pase tiempo: es que haya grupos VIVOS** y se
@@ -284,7 +284,7 @@ de cupo** (el cupo se muestra, el contacto sigue siendo WhatsApp).
 - **Cerrada en producción con smoke de Agustín**, en cinco bloques y
   **sin una sola migración**: `/admin/pulso`, `/empezar` + entrada
   guiada a Dondi, comparador de guardadas, ranking semanal y las guías
-  (la primera, karate). Detalle en `docs/plan-fase10-descubrimiento.md`.
+  (la primera, karate). Detalle en `docs/historial/plan-fase10-descubrimiento.md`.
 - **El "test guiado" NO se hizo como motor aparte**: es una puerta que
   arma la consulta y se la pasa a Dondi. Dos motores recomendando
   deportes habrían sido dos formas distintas de entender un rechazo.

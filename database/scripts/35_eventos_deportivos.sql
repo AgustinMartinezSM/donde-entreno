@@ -3,7 +3,7 @@
 -- ============================================================
 -- Aditiva salvo el CHECK de reporte, que hay que reescribir porque
 -- ENUMERA valores (mismo costo conocido de los scripts 29, 30 y 34).
--- Plan: docs/plan-fase9-eventos-calendario.md
+-- Plan: docs/historial/plan-fase9-eventos-calendario.md
 --
 -- Por qué una tabla nueva y no `horario_actividad`: esa tabla es
 -- RECURRENCIA SEMANAL (dia_semana + hora_inicio/hora_fin) y no tiene

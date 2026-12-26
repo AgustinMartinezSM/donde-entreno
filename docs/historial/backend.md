@@ -148,7 +148,7 @@ efímero.
 Flujo de solicitudes de cambio (edición con revisión):
 el publicador propone cambios sobre una actividad publicada propia
 (una sola solicitud abierta por actividad); la actividad pública no
-cambia hasta que un admin aprueba. Ver docs/plan-solicitud-cambio-actividad.md.
+cambia hasta que un admin aprueba. Ver docs/historial/plan-solicitud-cambio-actividad.md.
 Requiere la migración 14_create_solicitud_cambio_actividad.sql.
 
 Seguridad y JWT

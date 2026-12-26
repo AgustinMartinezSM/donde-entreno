@@ -4,7 +4,7 @@
 -- Aditivo salvo el CHECK de reporte, que hay que reescribir porque
 -- ENUMERA valores (mismo costo conocido de los scripts 29, 30, 34, 35
 -- y 36).
--- Plan: docs/plan-grupos-actividad.md
+-- Plan: docs/historial/plan-grupos-actividad.md
 --
 -- El grupo es el espacio de una actividad PARA QUIENES VAN: el
 -- publicador avisa, los miembros comentan y reaccionan. NO hay chat

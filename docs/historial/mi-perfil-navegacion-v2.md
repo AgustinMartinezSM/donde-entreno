@@ -1,6 +1,6 @@
 # Mi perfil / navegación por rol V2
 
-> Bloque frontend/UX. Plan de partida: `docs/plan-mi-perfil-ux.md`
+> Bloque frontend/UX. Plan de partida: `docs/historial/plan-mi-perfil-ux.md`
 > (opciones A/B/C). Agustín aprobó la dirección con la especificación
 > del bloque: bottom sheet en mobile como opción preferida, menú
 > desktop por secciones, `/mi-cuenta` como hub, y la regla de producto

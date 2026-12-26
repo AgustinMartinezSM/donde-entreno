@@ -9,7 +9,7 @@ Frontend web de **DondeEntreno**, la plataforma para encontrar deportes, clubes,
 ## Requisitos
 
 - Node.js 20+
-- El backend corriendo localmente (ver `docs/backend.md` en la raíz del repo)
+- El backend corriendo localmente (ver el [README principal](../../README.md))
 
 ## Configuración
 
@@ -34,6 +34,7 @@ npm run dev       # desarrollo en http://localhost:3000
 npm run build     # build de producción
 npm run lint      # ESLint
 npm run typecheck # verificación de tipos (tsc --noEmit)
+npm test          # pruebas de src/lib y src/services
 ```
 
 ## Estructura principal

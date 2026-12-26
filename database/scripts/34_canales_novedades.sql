@@ -3,7 +3,7 @@
 -- ============================================================
 -- Aditiva salvo el CHECK de reporte, que hay que reescribir porque
 -- ENUMERA valores (mismo costo conocido de los scripts 29 y 30).
--- Plan: docs/plan-fase8-canales-novedades.md
+-- Plan: docs/historial/plan-fase8-canales-novedades.md
 --
 -- PRE:
 --   SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'novedad';

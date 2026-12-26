@@ -1,7 +1,7 @@
 # Asistente IA V2 — coach deportivo local conversacional
 
 Estado: implementado, **sin desplegar**. Continúa y reemplaza el diseño de
-`docs/plan-asistente-gemini.md`, que describe el asistente V1 (bloque G) y sigue
+`docs/historial/plan-asistente-gemini.md`, que describe el asistente V1 (bloque G) y sigue
 siendo la referencia de la infraestructura: endpoint, límites, cliente HTTP de
 Gemini y cómo diagnosticarlo por los logs de Render.
 

@@ -1,14 +1,14 @@
 # Fase 8 — Diseño futuro documentado (sin código)
 
 Cierre del bloque "contenido visual, perfiles customizables, login UX y
-modo oscuro V1" (`docs/bloque-contenido-visual-v1.md`). Esta fase no
+modo oscuro V1" (`docs/historial/bloque-contenido-visual-v1.md`). Esta fase no
 implementa nada: deja **diseñado y priorizado** lo que quedó fuera del
 bloque por necesitar migración, decisión de producto o infraestructura
 que hoy no existe. Regla vigente: **nada de esto se implementa sin
 pedido explícito** (criterio del roadmap).
 
 Base: el diagnóstico de Fase 0 (sección A del doc del bloque) y el
-feedback real registrado (`docs/feedback.md`: "le falta más imágenes";
+feedback real registrado (`docs/historial/feedback.md`: "le falta más imágenes";
 mejoras candidatas: "referencias, valoraciones o información de
 contacto más visible en el detalle").
 

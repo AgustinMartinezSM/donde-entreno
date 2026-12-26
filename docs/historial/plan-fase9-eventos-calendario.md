@@ -1,7 +1,7 @@
 # Fase 9 — Eventos y calendario (plan propuesto)
 
 Estado: **PROPUESTO**, pendiente de aprobación de Agustín.
-Roadmap: `docs/roadmap-social-dondeentreno.md` (Fase 9).
+Roadmap: `docs/historial/roadmap-social-dondeentreno.md` (Fase 9).
 
 ## Qué problema resuelve
 

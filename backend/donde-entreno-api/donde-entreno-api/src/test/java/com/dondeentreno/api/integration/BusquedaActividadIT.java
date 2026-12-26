@@ -57,7 +57,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * (migracion database/scripts/16_prepare_busqueda_unaccent.sql).
  * Mismas guardas de host local y limpieza por marcador que el resto de IT.
  *
- * Ver docs/plan-busqueda-sin-tildes.md
+ * Ver docs/historial/plan-busqueda-sin-tildes.md
  */
 @SpringBootTest
 @AutoConfigureMockMvc

@@ -25,7 +25,7 @@ import java.time.OffsetDateTime;
  * aprobadas o rechazadas no se borran.
  *
  * Ver database/scripts/14_create_solicitud_cambio_actividad.sql
- * y docs/plan-solicitud-cambio-actividad.md
+ * y docs/historial/plan-solicitud-cambio-actividad.md
  */
 @Entity
 @Table(name = "solicitud_cambio_actividad")

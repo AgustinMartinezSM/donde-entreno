@@ -1,6 +1,6 @@
 # Plan Fase 6 — Visibilidad de actividades: pausar y reanudar (sin migración)
 
-Estado: **aprobado por Agustín con las 4 recomendaciones (2026-08-21) e implementado tal cual**. Bloque: `docs/bloque-contenido-visual-v1.md`. Resuelve el gate #5 del bloque (semántica de pausa).
+Estado: **aprobado por Agustín con las 4 recomendaciones (2026-08-21) e implementado tal cual**. Bloque: `docs/historial/bloque-contenido-visual-v1.md`. Resuelve el gate #5 del bloque (semántica de pausa).
 
 ## Diagnóstico (2026-08-21)
 

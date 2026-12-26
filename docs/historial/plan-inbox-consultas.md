@@ -1,7 +1,7 @@
 # Inbox de consultas usuario ↔ publicador (plan propuesto)
 
 Estado: **PROPUESTO**, pendiente de aprobación de Agustín.
-Roadmap: `docs/roadmap-social-dondeentreno.md` (Fase 8, punto 2).
+Roadmap: `docs/historial/roadmap-social-dondeentreno.md` (Fase 8, punto 2).
 
 ## Qué problema resuelve
 

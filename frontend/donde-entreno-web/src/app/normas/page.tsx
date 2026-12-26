@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 /*
   Normas de comunidad (Fase 1 de la etapa social). Texto base del
-  draft docs/normas-comunidad-draft.md: no es texto legal definitivo,
+  draft docs/historial/normas-comunidad-draft.md: no es texto legal definitivo,
   es la base clara que la comunidad necesita antes de abrir
   comentarios, reportes y chats.
 */

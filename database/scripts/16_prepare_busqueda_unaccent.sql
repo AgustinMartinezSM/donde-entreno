@@ -13,7 +13,7 @@
 --
 -- Migracion aditiva e idempotente: no crea ni modifica tablas ni
 -- datos. Rollback: DROP EXTENSION unaccent; (no es necesario).
--- Ver docs/plan-busqueda-sin-tildes.md
+-- Ver docs/historial/plan-busqueda-sin-tildes.md
 -- ============================================================
 
 CREATE EXTENSION IF NOT EXISTS unaccent;

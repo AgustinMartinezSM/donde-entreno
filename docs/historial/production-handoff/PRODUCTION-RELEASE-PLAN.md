@@ -179,7 +179,7 @@ Antes del backend también deben preservarse las variables de datasource y auten
 
 - Abrir una sesión SQL autorizada sobre el proyecto correcto.
 - Confirmar visualmente proyecto, host y base antes de continuar.
-- Ejecutar completo `docs/production-handoff/SUPABASE-PRECHECK.sql`.
+- Ejecutar completo `docs/historial/production-handoff/SUPABASE-PRECHECK.sql`.
 - Guardar resultados con timestamp y operador, sin credenciales.
 
 ### 2. Evaluar resultados
@@ -209,7 +209,7 @@ Detenerse ante el primer error. No reintentar el script 14 sin inspección, porq
 
 ### 4. Ejecutar POSTCHECK
 
-- Ejecutar completo `docs/production-handoff/SUPABASE-POSTCHECK.sql`.
+- Ejecutar completo `docs/historial/production-handoff/SUPABASE-POSTCHECK.sql`.
 - Comparar el total de imágenes con PRECHECK.
 - Exigir cero filas inválidas, huérfanas o duplicadas.
 - Exigir todos los objetos, defaults, constraints e índices esperados.

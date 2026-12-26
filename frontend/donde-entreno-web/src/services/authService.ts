@@ -29,7 +29,7 @@ const LOGOUT_RECIENTE_MS = 15_000;
 
 /*
   El refresh token vive en localStorage A PROPOSITO (decision del
-  2026-08-19, docs/plan-refresh-token.md): la cookie HttpOnly seria de
+  2026-08-19, docs/historial/plan-refresh-token.md): la cookie HttpOnly seria de
   terceros entre Vercel y Render y los navegadores la bloquean. Es lo
   UNICO que cruza de sessionStorage a localStorage: la sesion (access
   token) sigue siendo por pestaña como siempre.

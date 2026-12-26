@@ -2,7 +2,7 @@
 -- Script 27 — Slug amigable para perfiles de publicador
 -- ============================================================
 -- Aditiva: columna nullable + backfill idempotente en el mismo script.
--- Plan: docs/plan-slug-publicadores.md
+-- Plan: docs/historial/plan-slug-publicadores.md
 --
 -- NULLABLE a propósito: la migración corre ANTES que el código y el
 -- backend viejo sigue creando perfiles sin slug durante la ventana del
@@ -10,8 +10,7 @@
 -- (WHERE slug IS NULL): si un perfil se creó en la ventana, volver a
 -- correr los dos UPDATE lo sanea.
 --
--- unaccent se llama SIN calificar (está instalada en el schema public,
--- regla 3 del CLAUDE.md).
+-- unaccent se llama SIN calificar (está instalada en el schema public).
 --
 -- PRE:
 --   SELECT COUNT(*) FROM information_schema.columns

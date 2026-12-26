@@ -46,7 +46,7 @@ card para mover de colección y editar la nota, nota visible en la card.
 ## Bloque 14 — Likes en fotos V1
 
 **Qué es**: corazón por foto en el visor (LightboxFotos) y contador
-público. El diseño ya estaba hecho en `docs/fase8-diseno-futuro.md` §1;
+público. El diseño ya estaba hecho en `docs/historial/fase8-diseno-futuro.md` §1;
 esto lo ejecuta tal cual.
 
 **Recorte V1 a propósito**: "ordenar por populares" recién cuando haya

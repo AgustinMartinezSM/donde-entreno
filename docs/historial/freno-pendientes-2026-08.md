@@ -14,7 +14,7 @@ mejorar después. Nada de esta lista se implementa sin pedido.
 - **465 unit + 74 ITs verdes**; 4 migraciones aplicadas este mes (19,
   20, 21, 22, 23).
 - **En pausa por decisión de producto**: dominio propio + email
-  transaccional completo (`docs/pendiente-dominio-y-email.md`).
+  transaccional completo (`docs/historial/pendiente-dominio-y-email.md`).
 
 ## A. Ajustes UX detectados por Agustín (2026-08-22) — EN CURSO
 
@@ -43,7 +43,7 @@ mejorar después. Nada de esta lista se implementa sin pedido.
   avatar se diseña ANTES (condición escrita en 5d).
 - **Fase 8 diseñada y lista para pedir**: check-in "Estoy entrenando
   acá", valoraciones (etapas A/B), secciones de galería, video por
-  embed. Orden recomendado en `docs/fase8-diseno-futuro.md`.
+  embed. Orden recomendado en `docs/historial/fase8-diseno-futuro.md`.
 - **Roadmap 9** (Publicador UX V2 guiado) quedó parcialmente cubierto
   por F3+checklist; lo que falta es fino: guías, textos, onboarding del
   publicador nuevo.
@@ -65,7 +65,7 @@ mejorar después. Nada de esta lista se implementa sin pedido.
 
 - **Fan-out N+1 del perfil público** (fotos por actividad): pide
   endpoint público agregado. Anotado desde F4.
-- **Soft-404 de landings dinámicas** (`docs/nota-soft-404-landings.md`):
+- **Soft-404 de landings dinámicas** (`docs/historial/nota-soft-404-landings.md`):
   la condición para arreglarlo ya se cumple; impacto SEO nulo hoy.
 - **Slug amigable de perfiles** (`/publicadores/club-x`): migración.
 - Paginación del feed de seguidos (top 20 fijo).

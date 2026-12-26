@@ -18,7 +18,7 @@ Total final: 482 unit + 78 ITs (CheckinIT cubre registrar → deshacer →
 volver a registrar).
 
 Implementa
-los puntos 4 y 5A de `docs/fase8-diseno-futuro.md`: señales de
+los puntos 4 y 5A de `docs/historial/fase8-diseno-futuro.md`: señales de
 confianza en el detalle usando SOLO datos reales que ya existen o que
 el usuario genera con un click — sin estrellas, sin texto libre, sin
 nada que moderar (etapas B y C siguen gateadas).

@@ -4,7 +4,7 @@
 -- ============================================================
 -- Aditiva pura: tres tablas nuevas, el código desplegado las ignora
 -- (migración ANTES que código). Plan:
--- docs/plan-fase2-social-infraestructura.md
+-- docs/historial/plan-fase2-social-infraestructura.md
 --
 -- PRE:
 --   SELECT COUNT(*) FROM information_schema.tables

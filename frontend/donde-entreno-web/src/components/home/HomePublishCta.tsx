@@ -1,63 +1,35 @@
-import { AppLinkButton } from "../ui/AppLinkButton";
-import { SurfaceCard } from "../ui/SurfaceCard";
+import Link from "next/link";
 
-type HomePublishCtaProps = {
-  ciudadSlug: string;
-};
-
-function crearHrefExplorarCiudad(ciudadSlug: string) {
-  const params = new URLSearchParams();
-
-  params.set("ciudadSlug", ciudadSlug);
-
-  return `/explorar?${params.toString()}`;
-}
-
-export function HomePublishCta({ ciudadSlug }: HomePublishCtaProps) {
+/* Cierre de la home para quien da clases. */
+export function HomePublishCta({ conPaisaje }: { conPaisaje: boolean }) {
   return (
-    /*
-      Superficie de marca: la home terminaba en blanco sobre blanco de
-      punta a punta y este bloque queda como cierre, alternando con el
-      claro de "Cómo funciona" que viene antes.
-
-      Antes pedía variant="success" y además bg-[var(--color-surface)] por className: las
-      dos clases competían y la tinta verde nunca llegaba a verse.
-    */
-    <SurfaceCard
-      as="section"
-      variant="brand"
-      className="mt-14 overflow-hidden p-5 sm:mt-16 sm:p-7"
+    <section
+      className="bg-[var(--color-brand)] py-10 text-white sm:py-14"
+      aria-labelledby="publicar-titulo"
     >
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#7FDCA8]">
-            Para publicadores
-          </p>
-          <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">
-            Sumá tu club, profe o actividad
-          </h2>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-[#BFDDEA]">
-            Si sos club, profe, gimnasio o espacio deportivo, cargá tu propuesta
-            para que más personas puedan encontrarte.
-          </p>
-          <p className="mt-2 text-sm font-bold text-[#7FDCA8]">
-            Revisamos cada solicitud antes de publicarla.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-          <AppLinkButton href="/publicar" variant="success">
-            Sumar mi actividad
-          </AppLinkButton>
-          <AppLinkButton
-            href={crearHrefExplorarCiudad(ciudadSlug)}
-            variant="secondary"
-            className="border-white/40 bg-white/10 text-white hover:border-white hover:bg-white/20"
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 px-4">
+        <div className="max-w-xl">
+          <h2
+            id="publicar-titulo"
+            className="text-2xl font-bold leading-tight sm:text-3xl"
           >
-            Explorar actividades
-          </AppLinkButton>
+            ¿Das clases?
+          </h2>
+          <p className="mt-2 leading-7 text-[#D6E6F1]">
+            Publicá gratis tus horarios y tu barrio. Revisamos cada solicitud y,
+            cuando se aprueba,{" "}
+            {conPaisaje
+              ? "tu barrio se enciende en la costa."
+              : "aparece en tu ciudad."}
+          </p>
         </div>
+        <Link
+          href="/publicar"
+          className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-[var(--color-coral)] px-6 text-[15px] font-bold text-[#102A43] transition duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98]"
+        >
+          Publicar mi actividad
+        </Link>
       </div>
-    </SurfaceCard>
+    </section>
   );
 }

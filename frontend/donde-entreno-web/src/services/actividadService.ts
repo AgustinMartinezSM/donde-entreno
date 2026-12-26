@@ -160,35 +160,29 @@ export async function obtenerDestacadasDelPublicador(
 }
 
 /*
-  Zonas con actividad real (Fase 7): cuántas actividades publicadas hay
-  por barrio. Es el dato territorial disponible HOY, sin depender de
-  que las sedes tengan coordenadas cargadas.
-*/
-export async function obtenerZonas(
-  ciudadSlug?: string
-): Promise<{ barrioId: number; barrioNombre: string; cantidadActividades: number }[]> {
-  const query = ciudadSlug
-    ? `?ciudadSlug=${encodeURIComponent(ciudadSlug)}`
-    : "";
+  Horarios de todas las actividades publicadas de una ciudad, para saber
+  qué hay a cada hora sin pedir el detalle de cada una.
 
+  Null si la API falla o todavía no tiene el endpoint: la web y la API se
+  publican por separado y la home tiene que andar igual.
+*/
+export async function obtenerHorariosDeCiudad(
+  ciudadSlug: string
+): Promise<HorarioActividad[] | null> {
   try {
-    const respuesta = await pedirPublico(`${API_BASE_URL}/api/actividades/zonas${query}`);
+    const respuesta = await pedirPublico(
+      `${API_BASE_URL}/api/actividades/horarios?ciudadSlug=${encodeURIComponent(ciudadSlug)}`
+    );
 
     if (!respuesta.ok) {
-      return [];
+      return null;
     }
 
     const data: unknown = await respuesta.json();
 
-    return Array.isArray(data)
-      ? (data as {
-          barrioId: number;
-          barrioNombre: string;
-          cantidadActividades: number;
-        }[])
-      : [];
+    return Array.isArray(data) ? (data as HorarioActividad[]) : null;
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -214,33 +208,4 @@ export async function obtenerImagenesActividad(
       typeof (item as ImagenActividad).id === "number" &&
       typeof (item as ImagenActividad).url === "string"
   );
-}
-
-/*
-  Actividades más vistas de los últimos N días (Fase 10).
-
-  Best-effort a propósito: si el backend falla o todavía no tiene el
-  endpoint, devuelve vacío y la home simplemente no dibuja la sección.
-  Un error acá no puede voltear la home.
-
-  El backend ya aplica el umbral: si la lista viene vacía es porque no
-  hay señal suficiente, y eso NO es un error que haya que mostrar.
-*/
-export async function obtenerActividadesMasVistas(
-  dias = 7,
-  limite = 6
-): Promise<Actividad[]> {
-  try {
-    const respuesta = await pedirPublico(`${API_BASE_URL}/api/actividades/mas-vistas?dias=${dias}&limite=${limite}`);
-
-    if (!respuesta.ok) {
-      return [];
-    }
-
-    const datos: unknown = await respuesta.json();
-
-    return Array.isArray(datos) ? (datos as Actividad[]) : [];
-  } catch {
-    return [];
-  }
 }

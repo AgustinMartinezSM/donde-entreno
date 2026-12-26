@@ -1,0 +1,104 @@
+/*
+  Los colores del dibujo dependen de la hora elegida y no del tema: es
+  una escena, igual que una foto. El tema oscuro solo le baja el brillo.
+*/
+.escena {
+  --cielo-alto: #f8b48e;
+  --cielo-bajo: #fee9c4;
+  --ciudad: #3e5f7e;
+  --ciudad-lejos: #d9a791;
+  --torre: #6b5750;
+  --ladrillo: #a9573f;
+  --techo: #2f4a61;
+  --ventana: #ffe3a6;
+  --arena: #eacf9f;
+  --mar: #1d6a8d;
+  --lobo: #3a2f2c;
+  --roca: #66737a;
+  --tinta: #102a43;
+  --ver-estrellas: 0;
+  --ver-sol: 1;
+  --ver-luna: 0;
+  --ver-gaviotas: 0.5;
+  --ver-haz: 0;
+  color: var(--tinta);
+  background-color: var(--cielo-alto);
+  transition: background-color 0.6s, color 0.6s;
+}
+
+.escena[data-momento="manana"] {
+  --cielo-alto: #a5daee;
+  --cielo-bajo: #fcf0d8;
+  --ciudad: #5f87a3;
+  --ciudad-lejos: #b4d0dd;
+  --torre: #8a7a6c;
+  --ladrillo: #c4806a;
+  --techo: #4c6b80;
+  --ventana: #f6fbfd;
+  --arena: #f1dfbc;
+  --mar: #2b86ab;
+  --lobo: #4a3d38;
+  --roca: #7f8b91;
+  --ver-sol: 0;
+  --ver-gaviotas: 0.8;
+}
+
+.escena[data-momento="noche"] {
+  --cielo-alto: #0a1f33;
+  --cielo-bajo: #23527a;
+  --ciudad: #17364f;
+  --ciudad-lejos: #1c4161;
+  --torre: #2b3f50;
+  --ladrillo: #5a3f3e;
+  --techo: #122b40;
+  --ventana: #ffd37a;
+  --arena: #6f7c86;
+  --mar: #0c2e48;
+  --lobo: #0a1722;
+  --roca: #33495a;
+  --tinta: #ffffff;
+  --ver-estrellas: 0.9;
+  --ver-sol: 0;
+  --ver-luna: 1;
+  --ver-gaviotas: 0;
+  --ver-haz: 0.35;
+}
+
+:global([data-theme="dark"]) .escena:not([data-momento="noche"]) .dibujo {
+  filter: brightness(0.86);
+}
+
+/* El título va sobre fondo liso: misma baja, para que no se note el corte. */
+:global([data-theme="dark"]) .escena:not([data-momento="noche"]) {
+  background-color: color-mix(in srgb, var(--cielo-alto) 86%, black);
+}
+
+.dibujo {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.dibujo :is(rect, path, circle, stop, g) {
+  transition: fill 0.6s, stop-color 0.6s, opacity 0.6s;
+}
+
+.ola {
+  animation: ola 7s ease-in-out infinite alternate;
+}
+
+@keyframes ola {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ola {
+    animation: none;
+  }
+}

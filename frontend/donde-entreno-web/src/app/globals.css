@@ -13,6 +13,12 @@
   --color-secondary: #2EB872;
   --color-accent: #4FB3D9;
 
+  /* Costa: arena como superficie y coral como acento de la hora. */
+  --color-arena: #F7ECD6;
+  --color-arena-borde: #D9C9A3;
+  --color-coral: #FF8A66;
+  --color-coral-tinta: #B23A1C;
+
   /* Fondos */
   --color-bg: #F8FAFC;
   --color-surface: #FFFFFF;
@@ -128,6 +134,9 @@
   /* Marca: el verde y el celeste suben apenas de luz para no apagarse. */
   --color-secondary: #3BCE86;
   --color-accent: #6AC6E9;
+  --color-arena: #2C3136;
+  --color-arena-borde: #565346;
+  --color-coral-tinta: #FFB199;
   --color-brand: #1D5A85;
   --color-brand-strong: #174A6E;
 
@@ -200,6 +209,14 @@ body {
   body {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
+}
+
+/*
+  En la home Dondi ya tiene su botón al lado del buscador, y el globo
+  tapaba las horas de la costa en pantallas chicas.
+*/
+:root:has([data-costa]) [data-dondi-burbuja] {
+  display: none;
 }
 
 h1,

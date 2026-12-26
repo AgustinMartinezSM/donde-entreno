@@ -1,5 +1,6 @@
 # Consulta la API una vez por día para que Supabase no pause la base por falta de uso.
-# Solo lee la lista pública de ciudades: no usa claves ni modifica datos.
+# De paso recorre las páginas principales, que así quedan guardadas y abren al instante.
+# Solo lee datos públicos: no usa claves ni modifica datos.
 #
 # GitHub desactiva las tareas programadas si el repositorio pasa 60 días sin
 # cambios. Se vuelve a activar desde la pestaña Actions.
@@ -8,6 +9,8 @@ name: Mantener activa la base
 on:
   schedule:
     - cron: '23 11 * * *' # 08:23 en Argentina
+  # Después de publicar la web, para que la primera visita no espere.
+  deployment_status:
   workflow_dispatch:
 
 permissions: {}
@@ -17,6 +20,10 @@ concurrency:
 
 jobs:
   consultar:
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+      startsWith(github.event.deployment.environment, 'Production'))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -36,3 +43,18 @@ jobs:
           done
           echo "::error::La API no respondió. Revisar si la base está pausada en Supabase."
           exit 1
+
+      - name: Dejar listas las páginas principales
+        env:
+          API: https://donde-entreno-api.onrender.com
+          WEB: https://donde-entreno-web.vercel.app
+        run: |
+          actividades=$(curl -sf --max-time 60 "$API/api/actividades?page=0&size=50" \
+            | jq -r '.contenido[].slug | "/actividades/" + .')
+          paginas="/ /explorar /explorar?ciudadSlug=mar-del-plata /deportes /eventos /empezar /ciudades /ciudades/mar-del-plata $actividades"
+          # Dos vueltas: la primera pide los datos nuevos, la segunda confirma que quedaron.
+          for vuelta in 1 2; do
+            for pagina in $paginas; do
+              curl -s -o /dev/null --max-time 60 -w "%{http_code} %{time_total}s $pagina\n" "$WEB$pagina" || true
+            done
+          done

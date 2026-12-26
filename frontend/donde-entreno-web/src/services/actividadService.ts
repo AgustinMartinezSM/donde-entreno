@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../lib/apiConfig";
+import { pedirPublico } from "../lib/pedirPublico";
 import type {
   Actividad,
   ActividadDetalle,
@@ -57,9 +58,13 @@ export async function buscarActividades(
   const url = `${API_BASE_URL}/api/actividades?${queryParams.toString()}`;
 
   // Hacemos la petición al backend.
-  const respuesta = await fetch(url, {
-    cache: "no-store",
-  });
+  /*
+    El texto libre no se guarda: cada búsqueda es distinta y llenaría la
+    caché de respuestas que nadie vuelve a pedir.
+  */
+  const respuesta = params.texto
+    ? await fetch(url, { cache: "no-store" })
+    : await pedirPublico(url);
 
   // Si el backend responde con error, frenamos y mostramos un mensaje claro.
   if (!respuesta.ok) {
@@ -67,7 +72,7 @@ export async function buscarActividades(
   }
 
   // Convertimos la respuesta JSON al tipo PaginaActividades.
-  return respuesta.json();
+  return (await respuesta.json()) as PaginaActividades;
 }
 
 // Función para obtener el detalle completo de una actividad por su slug.
@@ -104,9 +109,7 @@ export async function obtenerDetalleActividad(
 ): Promise<ActividadDetalle> {
   const url = `${API_BASE_URL}/api/actividades/${slug}/detalle`;
 
-  const respuesta = await fetch(url, {
-    cache: "no-store",
-  });
+  const respuesta = await pedirPublico(url);
 
   if (respuesta.status === 404) {
     throw new ActividadNoEncontradaError(slug);
@@ -116,7 +119,7 @@ export async function obtenerDetalleActividad(
     throw new Error("No se pudo obtener el detalle de la actividad");
   }
 
-  const data: ActividadDetalleBackendResponse = await respuesta.json();
+  const data = (await respuesta.json()) as ActividadDetalleBackendResponse;
 
   // Unificamos los datos principales con horarios e imágenes.
   return {
@@ -143,12 +146,9 @@ export async function obtenerDetalleActividad(
 export async function obtenerDestacadasDelPublicador(
   perfilPublicadorId: number
 ): Promise<Actividad[]> {
-  const respuesta = await fetch(
-    `${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(
+  const respuesta = await pedirPublico(`${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(
       String(perfilPublicadorId)
-    )}/destacadas`,
-    { cache: "no-store" }
-  );
+    )}/destacadas`);
 
   if (!respuesta.ok) {
     return [];
@@ -172,10 +172,7 @@ export async function obtenerZonas(
     : "";
 
   try {
-    const respuesta = await fetch(
-      `${API_BASE_URL}/api/actividades/zonas${query}`,
-      { cache: "no-store" }
-    );
+    const respuesta = await pedirPublico(`${API_BASE_URL}/api/actividades/zonas${query}`);
 
     if (!respuesta.ok) {
       return [];
@@ -198,10 +195,7 @@ export async function obtenerZonas(
 export async function obtenerImagenesActividad(
   slug: string
 ): Promise<ImagenActividad[]> {
-  const respuesta = await fetch(
-    `${API_BASE_URL}/api/actividades/${encodeURIComponent(slug)}/imagenes`,
-    { cache: "no-store" }
-  );
+  const respuesta = await pedirPublico(`${API_BASE_URL}/api/actividades/${encodeURIComponent(slug)}/imagenes`);
 
   if (!respuesta.ok) {
     throw new Error("No se pudieron obtener las imágenes de la actividad");
@@ -237,13 +231,7 @@ export async function obtenerActividadesMasVistas(
   limite = 6
 ): Promise<Actividad[]> {
   try {
-    const respuesta = await fetch(
-      `${API_BASE_URL}/api/actividades/mas-vistas?dias=${dias}&limite=${limite}`,
-      {
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-      }
-    );
+    const respuesta = await pedirPublico(`${API_BASE_URL}/api/actividades/mas-vistas?dias=${dias}&limite=${limite}`);
 
     if (!respuesta.ok) {
       return [];

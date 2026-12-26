@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../lib/apiConfig";
+import { pedirPublico } from "../lib/pedirPublico";
 import type {
   PreguntaActividad,
   ResumenValoraciones,
@@ -19,9 +20,7 @@ import type {
 export async function obtenerPerfilesPublicadores(): Promise<
   PerfilPublicadorPublico[]
 > {
-  const respuesta = await fetch(`${API_BASE_URL}/api/perfiles-publicadores`, {
-    cache: "no-store",
-  });
+  const respuesta = await pedirPublico(`${API_BASE_URL}/api/perfiles-publicadores`);
 
   if (!respuesta.ok) {
     throw new Error("No se pudieron obtener los perfiles publicadores");
@@ -52,10 +51,7 @@ export async function obtenerPerfilesPublicadores(): Promise<
 export async function obtenerPerfilPublicadorPorId(
   idOSlug: number | string
 ): Promise<PerfilPublicadorPublico | null> {
-  const respuesta = await fetch(
-    `${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(String(idOSlug))}`,
-    { cache: "no-store" }
-  );
+  const respuesta = await pedirPublico(`${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(String(idOSlug))}`);
 
   if (respuesta.status === 404) {
     return null;
@@ -77,10 +73,7 @@ export async function obtenerPerfilPublicadorPorId(
 export async function obtenerImagenesPerfilPublicador(
   id: number
 ): Promise<ImagenPerfilPublicador[]> {
-  const respuesta = await fetch(
-    `${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(String(id))}/imagenes`,
-    { cache: "no-store" }
-  );
+  const respuesta = await pedirPublico(`${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(String(id))}/imagenes`);
 
   if (!respuesta.ok) {
     throw new Error("No se pudieron obtener las imágenes del perfil");
@@ -103,10 +96,7 @@ export async function obtenerImagenesPerfilPublicador(
 export async function obtenerFotosDelPublicador(
   id: number
 ): Promise<ImagenPerfilPublicador[]> {
-  const respuesta = await fetch(
-    `${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(String(id))}/fotos`,
-    { cache: "no-store" }
-  );
+  const respuesta = await pedirPublico(`${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(String(id))}/fotos`);
 
   if (!respuesta.ok) {
     throw new Error("No se pudieron obtener las fotos del publicador");
@@ -125,10 +115,7 @@ export async function obtenerFotosDelPublicador(
 export async function obtenerValoracionesDelPublicador(
   idOSlug: number | string
 ): Promise<ResumenValoraciones | null> {
-  const respuesta = await fetch(
-    `${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(String(idOSlug))}/valoraciones`,
-    { cache: "no-store" }
-  );
+  const respuesta = await pedirPublico(`${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(String(idOSlug))}/valoraciones`);
 
   if (!respuesta.ok) {
     return null;
@@ -141,10 +128,7 @@ export async function obtenerValoracionesDelPublicador(
 export async function obtenerPreguntasDelPublicador(
   idOSlug: number | string
 ): Promise<PreguntaActividad[]> {
-  const respuesta = await fetch(
-    `${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(String(idOSlug))}/preguntas`,
-    { cache: "no-store" }
-  );
+  const respuesta = await pedirPublico(`${API_BASE_URL}/api/perfiles-publicadores/${encodeURIComponent(String(idOSlug))}/preguntas`);
 
   if (!respuesta.ok) {
     return [];

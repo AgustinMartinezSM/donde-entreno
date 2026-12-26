@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../lib/apiConfig";
+import { pedirPublico, type RespuestaPublica } from "../lib/pedirPublico";
 
 /*
   Eventos y calendario (script 35, Fase 9). El rango lo resuelve el
@@ -104,11 +105,31 @@ export async function obtenerCalendario(
   parametros.set("page", String(filtros.page ?? 0));
   parametros.set("size", String(filtros.size ?? 12));
 
-  return (await ejecutar(
+  const pagina = (await ejecutar(
     `${API_BASE_URL}/api/eventos?${parametros.toString()}`,
     "GET",
     accessToken ?? undefined
   )) as PaginaEventos;
+
+  /*
+    La respuesta puede venir de la caché y ser de ayer: un evento que ya
+    pasó no puede seguir anunciado como próximo.
+  */
+  const hoy = fechaEnArgentina(new Date());
+
+  return {
+    ...pagina,
+    contenido: pagina.contenido.filter(
+      (evento) => fechaEnArgentina(new Date(evento.iniciaAt)) >= hoy
+    ),
+  };
+}
+
+/* AAAA-MM-DD en la zona del producto: se puede comparar como texto. */
+function fechaEnArgentina(fecha: Date): string {
+  return fecha.toLocaleDateString("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  });
 }
 
 export async function obtenerEventoPorSlug(
@@ -288,19 +309,24 @@ async function ejecutar(
   accessToken?: string,
   cuerpo?: unknown
 ): Promise<unknown> {
-  let respuesta: Response;
+  let respuesta: RespuestaPublica;
 
   try {
-    respuesta = await fetch(url, {
-      method,
-      headers: {
-        "Accept": "application/json",
-        ...(accessToken ? { "Authorization": `Bearer ${accessToken}` } : {}),
-        ...(cuerpo !== undefined ? { "Content-Type": "application/json" } : {}),
-      },
-      ...(cuerpo !== undefined ? { body: JSON.stringify(cuerpo) } : {}),
-      cache: "no-store",
-    });
+    /* Lectura anónima: es la misma para todos, puede salir de la caché. */
+    if (method === "GET" && !accessToken) {
+      respuesta = await pedirPublico(url);
+    } else {
+      respuesta = await fetch(url, {
+        method,
+        headers: {
+          "Accept": "application/json",
+          ...(accessToken ? { "Authorization": `Bearer ${accessToken}` } : {}),
+          ...(cuerpo !== undefined ? { "Content-Type": "application/json" } : {}),
+        },
+        ...(cuerpo !== undefined ? { body: JSON.stringify(cuerpo) } : {}),
+        cache: "no-store",
+      });
+    }
   } catch {
     throw new EventosApiError("No fue posible conectar con el servidor.");
   }

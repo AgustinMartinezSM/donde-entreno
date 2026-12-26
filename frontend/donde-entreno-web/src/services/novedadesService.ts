@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../lib/apiConfig";
+import { pedirPublico, type RespuestaPublica } from "../lib/pedirPublico";
 
 /*
   Canal de novedades del publicador (script 34, Fase 8). Mismo patrón
@@ -134,19 +135,24 @@ async function ejecutar(
   accessToken?: string,
   cuerpo?: unknown
 ): Promise<unknown> {
-  let respuesta: Response;
+  let respuesta: RespuestaPublica;
 
   try {
-    respuesta = await fetch(url, {
-      method,
-      headers: {
-        "Accept": "application/json",
-        ...(accessToken ? { "Authorization": `Bearer ${accessToken}` } : {}),
-        ...(cuerpo !== undefined ? { "Content-Type": "application/json" } : {}),
-      },
-      ...(cuerpo !== undefined ? { body: JSON.stringify(cuerpo) } : {}),
-      cache: "no-store",
-    });
+    /* Lectura anónima: es la misma para todos, puede salir de la caché. */
+    if (method === "GET" && !accessToken) {
+      respuesta = await pedirPublico(url);
+    } else {
+      respuesta = await fetch(url, {
+        method,
+        headers: {
+          "Accept": "application/json",
+          ...(accessToken ? { "Authorization": `Bearer ${accessToken}` } : {}),
+          ...(cuerpo !== undefined ? { "Content-Type": "application/json" } : {}),
+        },
+        ...(cuerpo !== undefined ? { body: JSON.stringify(cuerpo) } : {}),
+        cache: "no-store",
+      });
+    }
   } catch {
     throw new NovedadesApiError("No fue posible conectar con el servidor.");
   }

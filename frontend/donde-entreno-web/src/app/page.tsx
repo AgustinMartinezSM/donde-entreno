@@ -54,8 +54,6 @@ type HomeProps = {
 };
 
 export default async function Home({ searchParams }: HomeProps) {
-  let actividades: Actividad[] = [];
-  let huboError = false;
   let ciudadNombre = "Mar del Plata";
   const params = await searchParams;
   const ciudadSlugSolicitada = Array.isArray(params.ciudadSlug)
@@ -77,71 +75,58 @@ export default async function Home({ searchParams }: HomeProps) {
     }
   }
 
-  try {
-    const respuesta = await buscarActividades({
-      ciudadSlug,
-      page: 0,
-      size: 6,
-    });
-
+  /*
+    Todo junto y no de a uno: ninguna sección depende de otra, y en fila
+    la espera era la suma de siete consultas. Cada una resuelve su propia
+    falla para que la home salga igual con lo que haya.
+  */
+  const [
+    actividadesOError,
+    publicadores,
+    deportes,
+    populares,
+    masVistas,
+    zonas,
+  ] = await Promise.all([
+    buscarActividades({ ciudadSlug, page: 0, size: 6 }).catch(
+      (error: unknown) => {
+        console.error("Error al cargar actividades:", error);
+        return null;
+      }
+    ),
+    obtenerPerfilesPublicadores().catch((error: unknown) => {
+      console.error("Error al cargar perfiles publicadores:", error);
+      return [] as PerfilPublicadorPublico[];
+    }),
+    obtenerDeportes().catch((error: unknown) => {
+      console.error("Error al cargar deportes:", error);
+      return [] as Deporte[];
+    }),
     /*
-      Contenido visual primero (bloque 12): dentro de la misma página de
-      resultados, las actividades CON foto real encabezan el feed. Es un
-      reorden estable de los mismos datos — no inventa ranking, solo
-      pone adelante lo que mejor se ve.
+      Populares y más vistas salen del tracking anónimo. Sin señal
+      suficiente vuelven vacías: nunca se presenta como "lo más visto"
+      algo inventado.
     */
-    actividades = [...respuesta.contenido].sort(
-      (a, b) =>
-        Number(Boolean(b.imagenPrincipalUrl)) -
-        Number(Boolean(a.imagenPrincipalUrl))
-    );
-  } catch (error) {
-    huboError = true;
-    console.error("Error al cargar actividades:", error);
-  }
+    obtenerDeportesPopulares().catch(() => []),
+    obtenerActividadesMasVistas(),
+    obtenerZonas(ciudadSlug).catch(() => []),
+  ]);
+
+  const huboError = actividadesOError === null;
 
   /*
-    Publicadores para la sección "Clubes y profes para seguir".
-    Best-effort: si falla, la home sigue completa sin esa sección.
+    Las actividades CON foto real encabezan el feed. Es un reorden
+    estable de los mismos datos, no un ranking.
   */
-  let publicadoresSugeridos: PerfilPublicadorPublico[] = [];
+  const actividades: Actividad[] = [
+    ...(actividadesOError?.contenido ?? []),
+  ].sort(
+    (a, b) =>
+      Number(Boolean(b.imagenPrincipalUrl)) -
+      Number(Boolean(a.imagenPrincipalUrl))
+  );
 
-  try {
-    publicadoresSugeridos = (await obtenerPerfilesPublicadores()).slice(0, 3);
-  } catch (error) {
-    console.error("Error al cargar perfiles publicadores:", error);
-  }
-
-  /*
-    Catálogo real para la fila de stories. Best-effort: sin deportes la
-    fila no se dibuja y la home sigue completa.
-  */
-  let deportes: Deporte[] = [];
-
-  try {
-    deportes = await obtenerDeportes();
-  } catch (error) {
-    console.error("Error al cargar deportes:", error);
-  }
-
-  /*
-    Deportes más vistos (Fase 6): sale del tracking anónimo. Si no hay
-    señal suficiente vuelve vacío y la sección cae a su selección
-    curada — nunca se presenta como "lo más visto" algo inventado.
-  */
-  const populares = await obtenerDeportesPopulares().catch(() => []);
-
-  /*
-    Ranking semanal (Fase 10). Best-effort: sin señal el backend
-    devuelve vacío y la sección no se dibuja.
-  */
-  const masVistas = await obtenerActividadesMasVistas();
-
-  /*
-    Zonas con actividad real (Fase 7): el dato territorial que existe
-    HOY, sin depender de coordenadas cargadas.
-  */
-  const zonas = await obtenerZonas(ciudadSlug).catch(() => []);
+  const publicadoresSugeridos = publicadores.slice(0, 3);
 
   return (
     /* overflow-x-clip (y no hidden): hidden crea un scroll container y rompe el sticky del Header. */

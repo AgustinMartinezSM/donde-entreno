@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { API_BASE_URL } from "../lib/apiConfig";
+import { pedirPublico } from "../lib/pedirPublico";
 import {
   esObjeto,
   leerNumeroOpcional,
@@ -45,12 +46,7 @@ function parsearDeporte(valor: unknown): Deporte | null {
 */
 export const obtenerDeportes = cache(async (): Promise<Deporte[]> => {
   try {
-    const respuesta = await fetch(`${API_BASE_URL}/api/deportes`, {
-      headers: {
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    });
+    const respuesta = await pedirPublico(`${API_BASE_URL}/api/deportes`);
 
     if (!respuesta.ok) {
       throw new Error(MENSAJE_ERROR_DEPORTES);
@@ -91,13 +87,7 @@ export const obtenerDeportes = cache(async (): Promise<Deporte[]> => {
 export const obtenerDeportesPopulares = cache(
   async (): Promise<{ slug: string; nombre: string }[]> => {
     try {
-      const respuesta = await fetch(
-        `${API_BASE_URL}/api/deportes/populares?dias=30&limite=6`,
-        {
-          headers: { Accept: "application/json" },
-          cache: "no-store",
-        }
-      );
+      const respuesta = await pedirPublico(`${API_BASE_URL}/api/deportes/populares?dias=30&limite=6`);
 
       if (!respuesta.ok) {
         return [];

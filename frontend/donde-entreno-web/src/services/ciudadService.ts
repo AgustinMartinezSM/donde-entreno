@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { API_BASE_URL } from "../lib/apiConfig";
+import { pedirPublico } from "../lib/pedirPublico";
 import {
   esObjeto,
   leerBooleanoRequerido,
@@ -43,12 +44,7 @@ function parsearCiudad(valor: unknown): Ciudad | null {
 */
 export const obtenerCiudades = cache(async (): Promise<Ciudad[]> => {
   try {
-    const respuesta = await fetch(`${API_BASE_URL}/api/ciudades`, {
-      headers: {
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    });
+    const respuesta = await pedirPublico(`${API_BASE_URL}/api/ciudades`);
 
     if (!respuesta.ok) {
       throw new Error(MENSAJE_ERROR_CIUDADES);
@@ -86,15 +82,7 @@ export const obtenerCiudadPorSlug = cache(async (slug: string): Promise<Ciudad> 
   }
 
   try {
-    const respuesta = await fetch(
-      `${API_BASE_URL}/api/ciudades/${encodeURIComponent(slugLimpio)}`,
-      {
-        headers: {
-          Accept: "application/json",
-        },
-        cache: "no-store",
-      }
-    );
+    const respuesta = await pedirPublico(`${API_BASE_URL}/api/ciudades/${encodeURIComponent(slugLimpio)}`);
 
     if (!respuesta.ok) {
       throw new Error(MENSAJE_ERROR_CIUDAD);

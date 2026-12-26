@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../lib/apiConfig";
+import { pedirPublico } from "../lib/pedirPublico";
 import type { FiltrosOpciones } from "../types/filtros";
 
 // Obtiene todas las opciones disponibles para filtros.
@@ -7,13 +8,11 @@ import type { FiltrosOpciones } from "../types/filtros";
 export async function obtenerOpcionesFiltros(): Promise<FiltrosOpciones> {
   const url = `${API_BASE_URL}/api/filtros/opciones`;
 
-  const respuesta = await fetch(url, {
-    cache: "no-store",
-  });
+  const respuesta = await pedirPublico(url);
 
   if (!respuesta.ok) {
     throw new Error("No se pudieron obtener las opciones de filtros");
   }
 
-  return respuesta.json();
+  return (await respuesta.json()) as FiltrosOpciones;
 }

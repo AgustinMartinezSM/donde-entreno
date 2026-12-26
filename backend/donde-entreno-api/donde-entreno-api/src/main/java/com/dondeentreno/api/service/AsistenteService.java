@@ -3,6 +3,7 @@ package com.dondeentreno.api.service;
 import com.dondeentreno.api.asistente.AnalizadorConversacion;
 import com.dondeentreno.api.asistente.AsistenteProperties;
 import com.dondeentreno.api.asistente.ConocimientoDeportes;
+import com.dondeentreno.api.asistente.ConsultaDeAgenda;
 import com.dondeentreno.api.asistente.ConsultaRemota;
 import com.dondeentreno.api.asistente.DeporteConocido;
 import com.dondeentreno.api.asistente.DeporteSugerido;
@@ -16,24 +17,30 @@ import com.dondeentreno.api.asistente.RedactorRespuesta;
 import com.dondeentreno.api.asistente.ResolutorConsulta;
 import com.dondeentreno.api.asistente.RespuestaModelo;
 import com.dondeentreno.api.asistente.SanitizadorTexto;
+import com.dondeentreno.api.asistente.SenalesDeSalud;
 import com.dondeentreno.api.dto.ActividadDTO;
 import com.dondeentreno.api.dto.AsistenteEnlaceDTO;
 import com.dondeentreno.api.dto.AsistenteMensajeDTO;
 import com.dondeentreno.api.dto.AsistenteRespuestaDTO;
 import com.dondeentreno.api.dto.BarrioDTO;
 import com.dondeentreno.api.dto.CategoriaDeportivaDTO;
+import com.dondeentreno.api.dto.CiudadDTO;
 import com.dondeentreno.api.dto.DeporteDTO;
 import com.dondeentreno.api.dto.FiltroOpcionesDTO;
+import com.dondeentreno.api.dto.HorarioActividadDTO;
 import com.dondeentreno.api.exception.ConsultaAsistenteInvalidaException;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -80,6 +87,7 @@ public class AsistenteService {
 
     private final FiltroService filtroService;
     private final ActividadService actividadService;
+    private final HorarioActividadService horarioService;
     private final ResolutorConsulta resolutor;
     private final AsistenteProperties propiedades;
     private final MotorAsistenteRemoto motorRemoto;
@@ -87,20 +95,24 @@ public class AsistenteService {
     private final AnalizadorConversacion analizador;
     private final RecomendadorDeportes recomendador;
     private final RedactorRespuesta redactor;
+    private final Clock reloj;
 
     public AsistenteService(
             FiltroService filtroService,
             ActividadService actividadService,
+            HorarioActividadService horarioService,
             ResolutorConsulta resolutor,
             AsistenteProperties propiedades,
             MotorAsistenteRemoto motorRemoto,
             LimitadorConsultas limitador,
             AnalizadorConversacion analizador,
             RecomendadorDeportes recomendador,
-            RedactorRespuesta redactor
+            RedactorRespuesta redactor,
+            Clock relojAsistente
     ) {
         this.filtroService = filtroService;
         this.actividadService = actividadService;
+        this.horarioService = horarioService;
         this.resolutor = resolutor;
         this.propiedades = propiedades;
         this.motorRemoto = motorRemoto;
@@ -108,6 +120,7 @@ public class AsistenteService {
         this.analizador = analizador;
         this.recomendador = recomendador;
         this.redactor = redactor;
+        this.reloj = relojAsistente;
     }
 
     /**
@@ -144,6 +157,20 @@ public class AsistenteService {
      */
     public AsistenteRespuestaDTO responder(String texto, List<AsistenteMensajeDTO> historial) {
         String consulta = validarEntrada(texto);
+
+        /*
+          Antes que cualquier otra cosa: con dolor de pecho o un desmayo no
+          se busca, no se recomienda y no se consulta al modelo.
+        */
+        SenalesDeSalud.Nivel salud = SenalesDeSalud.nivelDe(consulta);
+
+        if (salud == SenalesDeSalud.Nivel.CRISIS) {
+            return redactor.crisis(FUENTE_LOCAL);
+        }
+
+        if (salud == SenalesDeSalud.Nivel.URGENCIA) {
+            return redactor.urgencia(FUENTE_LOCAL);
+        }
 
         /*
           Dos vistas del mismo historial, y la diferencia importa: el
@@ -192,14 +219,40 @@ public class AsistenteService {
                 perfil.preferencias().size()
         );
 
+        if (filtros.ciudadSlug() == null && nombraOtraCiudad(consulta) && !opciones.getCiudades().isEmpty()) {
+            return redactor.ciudadSinCobertura(
+                    opciones.getCiudades().stream().map(CiudadDTO::getNombre).toList(),
+                    FUENTE_LOCAL
+            );
+        }
+
         if (nombrados.size() > 1) {
             return compararDeportes(nombrados, filtros, perfil);
+        }
+
+        ConsultaDeAgenda agenda = ConsultaDeAgenda.desde(consulta, ZonedDateTime.now(reloj));
+
+        if (agenda.pideAlgo()) {
+            FiltrosResueltos deLaCharla = filtros.hayAlgo()
+                    ? filtros
+                    : deporteDeLaPreguntaAnterior(consulta, conversacion, opciones, perfil);
+            Optional<AsistenteRespuestaDTO> conAgenda = responderAgenda(deLaCharla, agenda, perfil);
+
+            if (conAgenda.isPresent()) {
+                return conAgenda.get();
+            }
         }
 
         CatalogoDiferido catalogo = new CatalogoDiferido(opciones);
 
         if (filtros.hayAlgo()) {
             return construirRespuestaDeBusqueda(filtros, perfil, catalogo, FUENTE_LOCAL);
+        }
+
+        Optional<String> desconocido = deporteDesconocido(consulta);
+
+        if (desconocido.isPresent()) {
+            return redactor.noEstaEnElCatalogo(desconocido.get(), FUENTE_LOCAL);
         }
 
         return responderComoCoach(consulta, recientes, perfil, opciones, catalogo);
@@ -253,13 +306,13 @@ public class AsistenteService {
           categoría, sin inventar un conteo que no podemos calcular.
         */
         if (filtros.deporteSlug() == null && filtros.categoriaSlug() != null) {
-            return redactor.categoria(filtros, fuente);
+            return redactor.categoria(filtros, perfil, fuente);
         }
 
         List<ActividadDTO> encontradas = buscar(filtros);
 
         if (!encontradas.isEmpty()) {
-            return redactor.resultados(filtros, encontradas, fuente);
+            return redactor.resultados(filtros, encontradas, perfil, fuente);
         }
 
         /*
@@ -272,7 +325,7 @@ public class AsistenteService {
             List<ActividadDTO> enLaCiudad = buscar(ampliados);
 
             if (!enLaCiudad.isEmpty()) {
-                return redactor.ampliandoZona(filtros, ampliados, enLaCiudad, fuente);
+                return redactor.ampliandoZona(filtros, ampliados, enLaCiudad, perfil, fuente);
             }
         }
 
@@ -289,6 +342,144 @@ public class AsistenteService {
                 perfil,
                 fuente
         );
+    }
+
+    /**
+     * Qué día, a qué hora, para qué edad, cuánto sale: todo eso está
+     * publicado, así que se contesta con los datos y no con "miralo en el
+     * detalle".
+     *
+     * Devuelve vacío si no hay ninguna actividad que mirar; en ese caso la
+     * búsqueda común ya sabe explicar qué falta.
+     */
+    private Optional<AsistenteRespuestaDTO> responderAgenda(
+            FiltrosResueltos filtros,
+            ConsultaDeAgenda agenda,
+            PerfilConversacion perfil
+    ) {
+        List<ActividadDTO> candidatas = buscar(filtros).stream()
+                .filter(actividad -> filtros.categoriaSlug() == null
+                        || filtros.categoriaSlug().equals(actividad.getCategoriaDeportivaSlug()))
+                .filter(actividad -> !perfil.rechazaNombre(actividad.getDeporteNombre()))
+                .toList();
+
+        if (candidatas.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Map<Long, List<HorarioActividadDTO>> horarios =
+                horarioService.obtenerHorariosDePublicadas(filtros.ciudadSlug()).stream()
+                        .collect(Collectors.groupingBy(HorarioActividadDTO::getActividadId));
+
+        List<RedactorRespuesta.ClasePublicada> coinciden = candidatas.stream()
+                .filter(actividad -> agenda.admiteEdad(actividad.getEdadMinima(), actividad.getEdadMaxima()))
+                .map(actividad -> new RedactorRespuesta.ClasePublicada(
+                        actividad,
+                        horarios.getOrDefault(actividad.getId(), List.of()).stream()
+                                .filter(horario -> agenda.coincide(horario.getDiaSemana(), horario.getHoraInicio()))
+                                .toList()
+                ))
+                .filter(clase -> !agenda.filtraPorDia() || !clase.horarios().isEmpty())
+                .toList();
+
+        if (!coinciden.isEmpty()) {
+            return Optional.of(redactor.agenda(filtros, agenda, coinciden, perfil, FUENTE_LOCAL));
+        }
+
+        /*
+          Nombró un deporte que sí existe pero no ese día: se le cuenta
+          cuándo hay, que es lo que va a preguntar después. Si no nombró
+          ninguno, se le muestra el próximo día con clases.
+        */
+        List<RedactorRespuesta.ClasePublicada> enOtroMomento = filtros.deporteSlug() == null
+                ? proximasClases(candidatas, horarios, agenda)
+                : candidatas.stream()
+                        .filter(actividad -> agenda.admiteEdad(actividad.getEdadMinima(), actividad.getEdadMaxima()))
+                        .map(actividad -> new RedactorRespuesta.ClasePublicada(
+                                actividad,
+                                horarios.getOrDefault(actividad.getId(), List.of())
+                        ))
+                        .toList();
+
+        return Optional.of(redactor.agendaSinResultados(filtros, agenda, enOtroMomento, perfil, FUENTE_LOCAL));
+    }
+
+    private List<RedactorRespuesta.ClasePublicada> proximasClases(
+            List<ActividadDTO> candidatas,
+            Map<Long, List<HorarioActividadDTO>> horarios,
+            ConsultaDeAgenda agenda
+    ) {
+        for (String dia : agenda.diasSiguientes()) {
+            List<RedactorRespuesta.ClasePublicada> deEseDia = candidatas.stream()
+                    .filter(actividad -> agenda.admiteEdad(actividad.getEdadMinima(), actividad.getEdadMaxima()))
+                    .map(actividad -> new RedactorRespuesta.ClasePublicada(
+                            actividad,
+                            horarios.getOrDefault(actividad.getId(), List.of()).stream()
+                                    .filter(horario -> dia.equals(horario.getDiaSemana()))
+                                    .toList()
+                    ))
+                    .filter(clase -> !clase.horarios().isEmpty())
+                    .toList();
+
+            if (!deEseDia.isEmpty()) {
+                return deEseDia;
+            }
+        }
+
+        return List.of();
+    }
+
+    /** "¿Y los jueves?" sigue hablando del deporte de la pregunta anterior. */
+    private FiltrosResueltos deporteDeLaPreguntaAnterior(
+            String consulta,
+            List<AsistenteMensajeDTO> conversacion,
+            FiltroOpcionesDTO opciones,
+            PerfilConversacion perfil
+    ) {
+        if (!CONTINUACION.matcher(ResolutorConsulta.normalizar(consulta)).find()) {
+            return FiltrosResueltos.vacio();
+        }
+
+        return conversacion.stream()
+                .filter(AsistenteMensajeDTO::esDelUsuario)
+                .reduce((anterior, ultimo) -> ultimo)
+                .map(ultimo -> sinLoRechazado(resolutor.resolver(ultimo.getTexto(), opciones), perfil))
+                .orElseGet(FiltrosResueltos::vacio);
+    }
+
+    private static final Pattern CONTINUACION =
+            Pattern.compile("^(y |cuanto (sale|cuesta|esta|vale)$|a que hora( es)?$|que dias( es| son)?$)");
+
+    /**
+     * Ciudades por las que se suele preguntar. Si alguna se suma al
+     * catálogo, el resolutor la reconoce antes y esta lista no se usa.
+     */
+    private static final Pattern OTRA_CIUDAD = Pattern.compile(
+            "\\ben (buenos aires|capital federal|caba|la plata|rosario|cordoba|mendoza|bahia blanca"
+                    + "|tandil|necochea|miramar|balcarce|pinamar|villa gesell|santa fe|salta|neuquen)\\b");
+
+    private boolean nombraOtraCiudad(String consulta) {
+        return OTRA_CIUDAD.matcher(ResolutorConsulta.normalizar(consulta)).find();
+    }
+
+    /** "busco esgrima": pide un deporte puntual que no conocemos. */
+    private static final Pattern PEDIDO_PUNTUAL = Pattern.compile(
+            "^(busco|hay|tenes|tienen|quiero hacer|quiero practicar|clases de|busco clases de|hay clases de)"
+                    + " ([a-z]{4,20})$");
+
+    private static final Set<String> NO_SON_UN_DEPORTE = Set.of(
+            "algo", "clases", "clase", "deporte", "deportes", "actividad", "actividades",
+            "ejercicio", "gente", "ayuda", "opciones", "alguna", "alguno", "novedades", "eventos"
+    );
+
+    private Optional<String> deporteDesconocido(String consulta) {
+        Matcher pedido = PEDIDO_PUNTUAL.matcher(ResolutorConsulta.normalizar(consulta));
+
+        return pedido.find()
+                && !NO_SON_UN_DEPORTE.contains(pedido.group(2))
+                && ConocimientoDeportes.porTermino(pedido.group(2)).isEmpty()
+                ? Optional.of(pedido.group(2))
+                : Optional.empty();
     }
 
     /* ---------------------------------------------------------------
@@ -763,6 +954,16 @@ public class AsistenteService {
             FiltroOpcionesDTO opciones,
             CatalogoDiferido catalogo
     ) {
+        /*
+          Lo que alguien cuenta de su salud no sale hacia un servicio
+          externo. Con el motor propio alcanza para derivar y sugerir algo
+          de bajo impacto.
+        */
+        if (perfil.mencionaSalud()) {
+            log.info("Asistente: hay un tema de salud, se responde sin consultar el modelo.");
+            return Optional.empty();
+        }
+
         if (!motorRemoto.estaDisponible()) {
             /*
               Esta rama salía en silencio, y era la única de las tres: la

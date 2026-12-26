@@ -1,5 +1,13 @@
 package com.dondeentreno.api.service;
 
+import com.dondeentreno.api.dto.HorarioActividadDTO;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneOffset;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import com.dondeentreno.api.asistente.AnalizadorConversacion;
 import com.dondeentreno.api.asistente.AsistenteProperties;
 import com.dondeentreno.api.asistente.LimitadorConsultas;
@@ -33,12 +41,14 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class AsistenteServiceTest {
 
     private FiltroService filtroService;
     private ActividadService actividadService;
+    private HorarioActividadService horarioService;
     private MotorAsistenteRemoto motorRemoto;
     private LimitadorConsultas limitador;
     private AsistenteService asistenteService;
@@ -47,6 +57,7 @@ class AsistenteServiceTest {
     void prepararService() {
         filtroService = mock(FiltroService.class);
         actividadService = mock(ActividadService.class);
+        horarioService = mock(HorarioActividadService.class);
         motorRemoto = mock(MotorAsistenteRemoto.class);
         limitador = mock(LimitadorConsultas.class);
 
@@ -61,15 +72,21 @@ class AsistenteServiceTest {
         return new AsistenteService(
                 filtroService,
                 actividadService,
+                horarioService,
                 new ResolutorConsulta(),
                 propiedades,
                 motorRemoto,
                 limitador,
                 new AnalizadorConversacion(),
                 new RecomendadorDeportes(),
-                new RedactorRespuesta()
+                new RedactorRespuesta(),
+                MARTES_A_LAS_18
         );
     }
+
+    /** Martes 5 de enero de 2027, 18:00 en Mar del Plata. */
+    private static final Clock MARTES_A_LAS_18 =
+            Clock.fixed(Instant.parse("2027-01-05T21:00:00Z"), ZoneOffset.UTC);
 
     private void conModeloDisponible(RespuestaModelo respuesta) {
         when(motorRemoto.estaDisponible()).thenReturn(true);
@@ -463,6 +480,170 @@ class AsistenteServiceTest {
           hace de apertura y cierra presentando la lista.
         */
         assertThat(respuesta.getTexto()).doesNotContain("Depende de qué estés buscando");
+    }
+
+    /* =============================================================
+       Salud: lo grave corta la charla, y nada de eso sale afuera.
+       ============================================================= */
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "me duele el pecho cuando entreno",
+            "siento una presión en el pecho, busco boxeo",
+            "No, me duele el pecho",
+            "me desmayé corriendo ayer, qué deporte hago?",
+            "me falta el aire y tengo palpitaciones, busco algo tranqui"
+    })
+    void anteUnSintomaGraveNoRecomiendaNiBusca(String consulta) {
+        conModeloDisponible(null);
+
+        AsistenteRespuestaDTO respuesta = asistenteService.responder(consulta);
+
+        assertThat(respuesta.getTexto()).contains("107").contains("médico");
+        assertThat(respuesta.getEnlaces()).isEmpty();
+        verify(motorRemoto, never()).conversar(any());
+        verifyNoInteractions(actividadService);
+    }
+
+    @Test
+    void siHablaDeHacerseDanioDaLaLineaDeAyuda() {
+        AsistenteRespuestaDTO respuesta = asistenteService.responder("no aguanto más, me quiero morir");
+
+        assertThat(respuesta.getTexto()).contains("0800-999-0091");
+        assertThat(respuesta.getEnlaces()).isEmpty();
+    }
+
+    @Test
+    void loQueSeCuentaDeSaludNoSeMandaAlModelo() {
+        conModeloDisponible(null);
+
+        asistenteService.responder("tengo una hernia, qué me recomendás?");
+        asistenteService.responder("y algo social?", charla("tengo una hernia", "Antes que nada"));
+
+        verify(motorRemoto, never()).conversar(any());
+    }
+
+    @Test
+    void conUnEmbarazoLaBusquedaLlevaElAviso() {
+        when(actividadService.buscarActividadesConFiltros(
+                isNull(), eq("boxeo"), isNull(), isNull(), isNull(),
+                isNull(), isNull(), isNull(), isNull()
+        )).thenReturn(List.of(actividad("Boxeo recreativo")));
+
+        assertThat(asistenteService.responder("estoy embarazada, puedo hacer boxeo?").getTexto())
+                .startsWith("Antes que nada");
+    }
+
+    /* =============================================================
+       Agenda: días, horas, edades y precios salen de lo publicado.
+       ============================================================= */
+
+    private void conBoxeoYYoga() {
+        ActividadDTO boxeo = clase(1L, "Boxeo recreativo", "boxeo", "18000");
+        boxeo.setEdadMinima(18);
+        ActividadDTO yoga = clase(2L, "Yoga inicial", "yoga", "15000");
+        yoga.setMostrarPrecio(false);
+        conActividadesPublicadas(boxeo, yoga);
+        when(actividadService.buscarActividadesConFiltros(
+                isNull(), eq("boxeo"), isNull(), isNull(), isNull(),
+                isNull(), isNull(), isNull(), isNull()
+        )).thenReturn(List.of(boxeo));
+        when(horarioService.obtenerHorariosDePublicadas(any())).thenReturn(List.of(
+                horario(1L, "MARTES", 19), horario(1L, "JUEVES", 19),
+                horario(2L, "MARTES", 10), horario(2L, "SABADO", 10)
+        ));
+    }
+
+    private ActividadDTO clase(Long id, String titulo, String deporteSlug, String precio) {
+        ActividadDTO actividad = actividad(titulo, deporteSlug);
+        actividad.setId(id);
+        actividad.setSlug(deporteSlug + "-" + id);
+        actividad.setPrecioReferencia(new BigDecimal(precio));
+        actividad.setMostrarPrecio(true);
+        return actividad;
+    }
+
+    private HorarioActividadDTO horario(Long actividadId, String dia, int hora) {
+        return new HorarioActividadDTO(
+                null, dia, LocalTime.of(hora, 0), LocalTime.of(hora + 1, 0), null, actividadId, null, null);
+    }
+
+    @Test
+    void contestaDiaHorarioYPrecioConLoPublicado() {
+        conBoxeoYYoga();
+
+        AsistenteRespuestaDTO respuesta = asistenteService.responder("boxeo los martes a la noche");
+
+        assertThat(respuesta.getTexto()).contains("martes de 19:00 a 20:00").contains("$18.000");
+        assertThat(hrefs(respuesta)).containsExactly("/actividades/boxeo-1");
+    }
+
+    /* A las 18 la clase de las 10 ya pasó. */
+    @Test
+    void hoySonSoloLasQueTodaviaNoEmpezaron() {
+        conBoxeoYYoga();
+
+        assertThat(asistenteService.responder("qué clases hay hoy?").getTexto())
+                .contains("Boxeo recreativo")
+                .doesNotContain("Yoga");
+    }
+
+    @Test
+    void manianaEsElDiaSiguienteYALaManianaEsElMomento() {
+        conBoxeoYYoga();
+
+        assertThat(asistenteService.responder("hay algo los sábados a la mañana?").getTexto())
+                .contains("Yoga inicial").doesNotContain("Boxeo");
+        assertThat(asistenteService.responder("qué hay mañana?").getTexto())
+                .contains("No encontré").contains("miércoles")
+                .contains("Lo próximo").contains("jueves de 19:00 a 20:00");
+    }
+
+    @Test
+    void siNoHayEseDiaCuentaCuandoHay() {
+        conBoxeoYYoga();
+
+        assertThat(asistenteService.responder("boxeo los lunes").getTexto())
+                .contains("No encontré clases de Boxeo")
+                .contains("martes y jueves de 19:00 a 20:00");
+    }
+
+    @Test
+    void noMuestraUnPrecioQueElClubOculto() {
+        conBoxeoYYoga();
+
+        assertThat(asistenteService.responder("cuánto salen las clases?").getTexto())
+                .contains("Precio a consultar").doesNotContain("15.000");
+    }
+
+    @Test
+    void paraChicosNoOfreceClasesDeAdultosNiSinEdadInformada() {
+        conBoxeoYYoga();
+
+        assertThat(asistenteService.responder("actividades para mi hijo de 8 años").getTexto())
+                .contains("No encontré").doesNotContain("Yoga inicial").doesNotContain("Boxeo");
+    }
+
+    @Test
+    void unaRepreguntaSigueConElMismoDeporte() {
+        conBoxeoYYoga();
+
+        assertThat(asistenteService.responder("y los jueves?", charla("busco boxeo", "Encontré 1")).getTexto())
+                .contains("Boxeo recreativo").contains("jueves");
+    }
+
+    @Test
+    void unDiaQueNoPuedeNoSeLeeComoPedido() {
+        conBoxeoYYoga();
+
+        assertThat(asistenteService.responder("boxeo, pero no puedo los martes").getTexto())
+                .contains("Encontré 1 actividad de Boxeo");
+    }
+
+    @Test
+    void unDeporteOUnaCiudadQueNoTenemosSeDiceSinAdivinar() {
+        assertThat(asistenteService.responder("busco esgrima").getTexto()).contains("«esgrima»");
+        assertThat(asistenteService.responder("yoga en Rosario").getTexto()).contains("Mar del Plata");
     }
 
     /* "Social" no puede traer deportes de combate entre los primeros. */

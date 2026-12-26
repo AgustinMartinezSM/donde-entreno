@@ -660,6 +660,7 @@ function DondiLauncher({ hayConversacion, onAbrir, ref }: DondiLauncherProps) {
     <button
       ref={ref}
       type="button"
+      data-dondi-launcher
       onClick={onAbrir}
       aria-haspopup="dialog"
       aria-label={

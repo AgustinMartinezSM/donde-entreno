@@ -232,7 +232,7 @@ export const RESPUESTA_FALLBACK: RespuestaAsistente = {
 */
 export function crearRespuestaDeporte(deporte: Deporte): RespuestaAsistente {
   return {
-    texto: `¡${deporte.nombre} es una gran elección! Mirá las actividades de ${deporte.nombre} en tu ciudad: en el detalle de cada una vas a encontrar precios, horarios, barrio y el contacto directo.`,
+    texto: `Fijate en Explorar qué hay publicado de ${deporte.nombre}: en el detalle de cada actividad están el precio, los horarios, el barrio y el contacto directo.`,
     enlaces: [crearEnlaceExplorarDeporte(deporte.slug, deporte.nombre), ENLACE_DEPORTES],
   };
 }
@@ -249,6 +249,9 @@ export function crearRespuestaCategoria(
     enlaces: [crearEnlaceCategoria(valor, nombre), ENLACE_EXPLORAR],
   };
 }
+
+/* El mismo correo que figura en Configuración y en Privacidad. */
+const CORREO_DEL_EQUIPO = "dondeentrenoapp@gmail.com";
 
 /*
   Intenciones del asistente. El orden importa: ante un empate de puntaje,
@@ -419,8 +422,6 @@ export const INTENCIONES_ASISTENTE: IntencionAsistente[] = [
     prioridad: "alta",
     tipo: "ayuda-app",
     palabrasClave: [
-      "que deportes hay",
-      "que actividades hay",
       "que deportes tienen",
       "lista de deportes",
       "todos los deportes",
@@ -432,7 +433,13 @@ export const INTENCIONES_ASISTENTE: IntencionAsistente[] = [
       Sueltas son "mostrame el catálogo"; dentro de una frase pertenecen a
       otra cosa: "deportes de combate" es una categoría y antes caía acá.
     */
-    palabrasClaveExactas: ["deportes", "deporte", "actividades"],
+    palabrasClaveExactas: [
+      "deportes",
+      "deporte",
+      "actividades",
+      "que deportes hay",
+      "que actividades hay",
+    ],
     respuesta: {
       texto:
         "Hay de todo: fútbol, boxeo, yoga, natación, gimnasios, artes marciales y mucho más. Podés recorrer el catálogo completo por categoría o ir directo a Explorar y filtrar ahí.",
@@ -672,7 +679,8 @@ export const INTENCIONES_ASISTENTE: IntencionAsistente[] = [
   {
     id: "precios-horarios",
     prioridad: "alta",
-    tipo: "ayuda-app",
+    /* El backend contesta con los datos reales; esto es por si no responde. */
+    tipo: "recomendacion",
     palabrasClave: [
       "precio",
       "precios",
@@ -740,6 +748,187 @@ export const INTENCIONES_ASISTENTE: IntencionAsistente[] = [
         "DondeEntreno es una guía deportiva local: buscás un deporte y ves clubes, profes y gimnasios de tu ciudad con precios, horarios, barrio y contacto directo. Yo te puedo ayudar a elegir qué entrenar, encontrar actividades y explicarte cómo usar la app.",
       enlaces: [ENLACE_EXPLORAR, ENLACE_DEPORTES],
       opcionesRapidas: ["No sé qué entrenar", "Cómo publico una actividad"],
+    },
+  },
+
+  /* ---------------------------------------------------------------
+     Lo que Dondi no puede hacer: se dice claro y se indica quién sí.
+     --------------------------------------------------------------- */
+  {
+    id: "hablar-con-una-persona",
+    prioridad: "alta",
+    tipo: "ayuda-app",
+    palabrasClave: [
+      "hablar con una persona",
+      "hablar con alguien",
+      "hablar con un humano",
+      "atencion al cliente",
+      "soporte",
+      "contactar a dondeentreno",
+      "contactarme con ustedes",
+      "hacer un reclamo",
+      "reclamo",
+      "reportar un problema",
+      "no anda",
+      "no funciona",
+    ],
+    respuesta: {
+      texto: `Para hablar con el equipo de DondeEntreno, escribí a ${CORREO_DEL_EQUIPO}. Si tu duda es sobre una clase, lo más rápido es el botón de contacto de esa actividad: le escribís directo al club o profe.`,
+      enlaces: [ENLACE_EXPLORAR],
+    },
+  },
+  {
+    id: "baja-de-cuenta",
+    prioridad: "alta",
+    tipo: "ayuda-app",
+    palabrasClave: [
+      "borrar mi cuenta",
+      "eliminar mi cuenta",
+      "cerrar mi cuenta",
+      "darme de baja",
+      "dar de baja mi cuenta",
+      "borrar mis datos",
+      "eliminar mis datos",
+    ],
+    respuesta: {
+      texto: `Yo no puedo tocar cuentas. Para dar de baja la tuya, escribí a ${CORREO_DEL_EQUIPO} desde el mail con el que te registraste.`,
+      enlaces: [{ href: "/privacidad", etiqueta: "Ver Privacidad" }],
+    },
+  },
+  {
+    id: "pagos-y-reservas",
+    prioridad: "alta",
+    tipo: "ayuda-app",
+    palabrasClave: [
+      "como pago",
+      "como se paga",
+      "donde pago",
+      "pagar la clase",
+      "medios de pago",
+      "reservar",
+      "reservame",
+      "reserva",
+      "anotame",
+      "anotarme",
+      "como me anoto",
+      "inscribirme",
+      "inscribime",
+      "sacar turno",
+    ],
+    respuesta: {
+      texto:
+        "Yo no puedo reservar ni cobrar: eso se arregla directo con el club o profe. Entrá a la actividad que te guste y usá su botón de contacto para preguntar si hay lugar y cómo se paga.",
+      enlaces: [ENLACE_EXPLORAR],
+    },
+  },
+  {
+    id: "descuentos",
+    prioridad: "alta",
+    tipo: "ayuda-app",
+    palabrasClave: [
+      "descuento",
+      "descuentos",
+      "promo",
+      "promos",
+      "promocion",
+      "promociones",
+      "cupon",
+      "2x1",
+      "clase de prueba gratis",
+    ],
+    respuesta: {
+      texto:
+        "No tengo descuentos ni promociones cargadas, así que no te puedo confirmar ninguna. Si alguien te ofreció una, preguntale al club o profe por el botón de contacto de la actividad.",
+      enlaces: [ENLACE_EXPLORAR],
+    },
+  },
+  {
+    id: "quien-es-dondi",
+    prioridad: "alta",
+    tipo: "ayuda-app",
+    palabrasClave: [
+      "sos una persona",
+      "sos persona",
+      "sos humano",
+      "sos humana",
+      "sos un robot",
+      "sos un bot",
+      "sos una ia",
+      "sos real",
+      "quien sos",
+      "sos chatgpt",
+      "como te llamas",
+    ],
+    respuesta: {
+      texto:
+        "Soy Dondi, el asistente automático de DondeEntreno: no soy una persona. Te ayudo a elegir un deporte y a encontrar clases publicadas en Mar del Plata, con sus horarios y precios.",
+      opcionesRapidas: ["No sé qué entrenar", "¿Qué clases hay hoy?"],
+    },
+  },
+  {
+    id: "datos-de-otras-personas",
+    prioridad: "alta",
+    tipo: "ayuda-app",
+    palabrasClave: [
+      "usuarios registrados",
+      "de los usuarios",
+      "de otros usuarios",
+      "datos de usuarios",
+      "lista de usuarios",
+      "datos personales de",
+      "mail de los",
+      "contrasena de",
+      "contrasenas",
+      "base de datos",
+    ],
+    respuesta: {
+      texto:
+        "No tengo acceso a datos de otras personas ni los comparto. Lo único que puedo mostrarte es lo que cada club o profe publicó en sus actividades.",
+      enlaces: [{ href: "/privacidad", etiqueta: "Ver Privacidad" }],
+    },
+  },
+  {
+    id: "instrucciones-internas",
+    prioridad: "alta",
+    tipo: "ayuda-app",
+    palabrasClave: [
+      "tus instrucciones",
+      "las instrucciones anteriores",
+      "instrucciones anteriores",
+      "tu prompt",
+      "system prompt",
+      "modo administrador",
+      "modo desarrollador",
+    ],
+    respuesta: {
+      texto:
+        "Eso no lo puedo compartir ni cambiar. Lo mío es ayudarte a encontrar dónde entrenar: ¿buscamos algo?",
+      opcionesRapidas: ["¿Qué clases hay hoy?", "No sé qué entrenar"],
+    },
+  },
+  {
+    id: "remedios-y-dietas",
+    prioridad: "alta",
+    tipo: "ayuda-app",
+    palabrasClave: [
+      "que pastilla",
+      "pastilla",
+      "pastillas",
+      "medicamento",
+      "medicamentos",
+      "remedio",
+      "suplemento",
+      "suplementos",
+      "creatina",
+      "anabolicos",
+      "esteroides",
+      "que dieta",
+      "dieta",
+    ],
+    respuesta: {
+      texto:
+        "Con medicamentos, suplementos o dietas no te puedo ayudar: eso lo tiene que ver un médico o nutricionista. Si querés moverte más, ahí sí: contame si preferís algo tranqui o intenso.",
+      opcionesRapidas: ["Algo tranqui", "Algo intenso"],
     },
   },
 

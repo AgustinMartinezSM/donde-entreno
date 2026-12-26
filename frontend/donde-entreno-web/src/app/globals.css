@@ -219,6 +219,16 @@ body {
   display: none;
 }
 
+/*
+  En celular el botón flotante caía sobre los textos de la home. Ahí
+  se lo abre con el botón que está debajo del buscador.
+*/
+@media (max-width: 1023px) {
+  :root:has([data-costa]) [data-dondi-launcher] {
+    display: none;
+  }
+}
+
 h1,
 h2,
 h3,

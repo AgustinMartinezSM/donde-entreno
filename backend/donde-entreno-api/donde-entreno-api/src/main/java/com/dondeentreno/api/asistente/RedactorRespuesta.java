@@ -4,12 +4,21 @@ import com.dondeentreno.api.asistente.PerfilConversacion.Preferencia;
 import com.dondeentreno.api.dto.ActividadDTO;
 import com.dondeentreno.api.dto.AsistenteEnlaceDTO;
 import com.dondeentreno.api.dto.AsistenteRespuestaDTO;
+import com.dondeentreno.api.dto.HorarioActividadDTO;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.text.NumberFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Escribe TODO lo que ve el usuario.
@@ -38,9 +47,14 @@ public class RedactorRespuesta {
     /** Tope de opciones rápidas por respuesta (el pedido: 2 o 3). */
     private static final int MAX_OPCIONES = 3;
 
+    /** Clases que se detallan con día, hora y precio en un mismo mensaje. */
+    private static final int MAX_CLASES = 4;
+
+    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
+
     private static final String AVISO_DE_SALUD =
-            "Antes que nada: si hay una lesión o algo que te duele de por medio, "
-                    + "lo mejor es que lo veas con un profesional de la salud antes de arrancar.";
+            "Antes que nada: por lo que me contás, hablalo con un profesional de la salud "
+                    + "antes de arrancar. Yo no te puedo decir si es seguro para vos.";
 
     private static final AsistenteEnlaceDTO ENLACE_EXPLORAR =
             new AsistenteEnlaceDTO("/explorar", "Ir a Explorar");
@@ -249,13 +263,14 @@ public class RedactorRespuesta {
     public AsistenteRespuestaDTO resultados(
             FiltrosResueltos filtros,
             List<ActividadDTO> encontradas,
+            PerfilConversacion perfil,
             String fuente
     ) {
         String queEs = describirBusqueda(filtros);
         String donde = describirZona(filtros);
         int total = encontradas.size();
 
-        StringBuilder texto = new StringBuilder();
+        StringBuilder texto = new StringBuilder(avisoSiHaceFalta(perfil));
         texto.append(total == 1 ? "Encontré 1 actividad" : "Encontré " + total + " actividades");
         texto.append(queEs.isEmpty() ? "" : " de " + queEs);
         texto.append(donde.isEmpty() ? "" : " en " + donde);
@@ -300,9 +315,7 @@ public class RedactorRespuesta {
 
         StringBuilder texto = new StringBuilder();
 
-        if (perfil.mencionaSalud()) {
-            texto.append(AVISO_DE_SALUD).append("\n\n");
-        }
+        texto.append(avisoSiHaceFalta(perfil));
 
         texto.append(masAfines.isEmpty()
                 ? "Te cuento de " + nombres + " para que compares:"
@@ -390,12 +403,13 @@ public class RedactorRespuesta {
             FiltrosResueltos original,
             FiltrosResueltos ampliados,
             List<ActividadDTO> enLaCiudad,
+            PerfilConversacion perfil,
             String fuente
     ) {
         String queEs = describirBusqueda(original);
         int total = enLaCiudad.size();
 
-        String texto = "En " + original.barrioNombre() + " no encontré "
+        String texto = avisoSiHaceFalta(perfil) + "En " + original.barrioNombre() + " no encontré "
                 + (queEs.isEmpty() ? "actividades" : queEs)
                 + ", pero hay "
                 + (total == 1 ? "1 actividad" : total + " actividades")
@@ -425,7 +439,8 @@ public class RedactorRespuesta {
     ) {
         String queEs = describirBusqueda(filtros);
 
-        StringBuilder texto = new StringBuilder("Todavía no hay actividades")
+        StringBuilder texto = new StringBuilder(avisoSiHaceFalta(perfil))
+                .append("Todavía no hay actividades")
                 .append(queEs.isEmpty() ? "" : " de " + queEs)
                 .append(" publicadas")
                 .append(filtros.barrioNombre() == null ? "" : " en " + filtros.barrioNombre())
@@ -464,8 +479,12 @@ public class RedactorRespuesta {
         );
     }
 
-    public AsistenteRespuestaDTO categoria(FiltrosResueltos filtros, String fuente) {
-        String texto = "Tenemos varias opciones dentro de "
+    public AsistenteRespuestaDTO categoria(
+            FiltrosResueltos filtros,
+            PerfilConversacion perfil,
+            String fuente
+    ) {
+        String texto = avisoSiHaceFalta(perfil) + "Tenemos varias opciones dentro de "
                 + filtros.categoriaNombre().toLowerCase()
                 + ". Mirá el catálogo de esa categoría y elegí el deporte que más te tire.";
 
@@ -475,6 +494,208 @@ public class RedactorRespuesta {
                         "/deportes?categoria=" + codificar(filtros.categoriaSlug()),
                         "Ver " + filtros.categoriaNombre()
                 )),
+                List.of(),
+                fuente
+        );
+    }
+
+    /* ---------------------------------------------------------------
+       Agenda: días, horarios, edades y precios, tal como están cargados.
+       --------------------------------------------------------------- */
+
+    /** Una actividad con los horarios que interesan a la pregunta. */
+    public record ClasePublicada(ActividadDTO actividad, List<HorarioActividadDTO> horarios) {
+    }
+
+    public AsistenteRespuestaDTO agenda(
+            FiltrosResueltos filtros,
+            ConsultaDeAgenda consulta,
+            List<ClasePublicada> clases,
+            PerfilConversacion perfil,
+            String fuente
+    ) {
+        String queEs = describirBusqueda(filtros);
+        String zona = describirZona(filtros);
+
+        StringBuilder texto = new StringBuilder(avisoSiHaceFalta(perfil))
+                .append("Esto es lo que hay publicado")
+                .append(queEs.isEmpty() ? "" : " de " + queEs)
+                .append(zona.isEmpty() ? "" : " en " + zona)
+                .append(consulta.describir())
+                .append(":\n\n");
+
+        listar(texto, clases);
+
+        texto.append("\n").append(consulta.pidePrecio()
+                ? "Son precios de referencia: confirmalos con el club o profe antes de ir."
+                : "Antes de ir, confirmá con el club o profe que haya lugar.");
+
+        return new AsistenteRespuestaDTO(texto.toString(), enlacesAClases(clases), List.of(), fuente);
+    }
+
+    public AsistenteRespuestaDTO agendaSinResultados(
+            FiltrosResueltos filtros,
+            ConsultaDeAgenda consulta,
+            List<ClasePublicada> enOtroMomento,
+            PerfilConversacion perfil,
+            String fuente
+    ) {
+        String queEs = describirBusqueda(filtros);
+        String zona = describirZona(filtros);
+
+        StringBuilder texto = new StringBuilder(avisoSiHaceFalta(perfil))
+                .append("No encontré ")
+                .append(queEs.isEmpty() ? "clases publicadas" : "clases de " + queEs)
+                .append(zona.isEmpty() ? "" : " en " + zona)
+                .append(consulta.describir())
+                .append(".");
+
+        if (enOtroMomento.isEmpty()) {
+            return new AsistenteRespuestaDTO(
+                    texto + " Probá con otro día o mirá todo lo que hay en Explorar.",
+                    List.of(ENLACE_EXPLORAR),
+                    List.of(),
+                    fuente
+            );
+        }
+
+        texto.append(filtros.deporteSlug() == null ? " Lo próximo que hay:\n\n" : " Lo que sí hay:\n\n");
+        listar(texto, enOtroMomento);
+
+        return new AsistenteRespuestaDTO(
+                texto.toString().trim(), enlacesAClases(enOtroMomento), List.of(), fuente
+        );
+    }
+
+    private void listar(StringBuilder texto, List<ClasePublicada> clases) {
+        int numero = 1;
+
+        for (ClasePublicada clase : clases.stream().limit(MAX_CLASES).toList()) {
+            ActividadDTO actividad = clase.actividad();
+
+            texto.append(numero).append(". ").append(actividad.getTitulo());
+
+            if (actividad.getPerfilPublicadorNombre() != null) {
+                texto.append(", de ").append(actividad.getPerfilPublicadorNombre());
+            }
+
+            texto.append(": ")
+                    .append(describirHorarios(clase.horarios()))
+                    .append(". ")
+                    .append(describirPrecio(actividad))
+                    .append(".\n");
+            numero += 1;
+        }
+
+        if (clases.size() > MAX_CLASES) {
+            texto.append("Y ").append(clases.size() - MAX_CLASES).append(" más en Explorar.\n");
+        }
+    }
+
+    /** "lunes y miércoles de 18:00 a 19:30"; junta los días que coinciden. */
+    private String describirHorarios(List<HorarioActividadDTO> horarios) {
+        if (horarios.isEmpty()) {
+            return "no tiene horarios cargados";
+        }
+
+        Map<String, List<String>> diasPorFranja = new LinkedHashMap<>();
+
+        horarios.stream()
+                .sorted(Comparator
+                        .comparingInt((HorarioActividadDTO horario) ->
+                                ConsultaDeAgenda.SEMANA.indexOf(horario.getDiaSemana()))
+                        .thenComparing(HorarioActividadDTO::getHoraInicio))
+                .forEach(horario -> diasPorFranja
+                        .computeIfAbsent(
+                                "de " + horario.getHoraInicio().format(HORA)
+                                        + (horario.getHoraFin() == null
+                                        ? "" : " a " + horario.getHoraFin().format(HORA)),
+                                franja -> new ArrayList<>())
+                        .add(ConsultaDeAgenda.nombreDelDia(horario.getDiaSemana())));
+
+        return diasPorFranja.entrySet().stream()
+                .map(franja -> enumerar(franja.getValue()) + " " + franja.getKey())
+                .collect(Collectors.joining("; "));
+    }
+
+    private String describirPrecio(ActividadDTO actividad) {
+        BigDecimal precio = actividad.getPrecioReferencia();
+
+        if (!Boolean.TRUE.equals(actividad.getMostrarPrecio()) || precio == null || precio.signum() <= 0) {
+            return "Precio a consultar";
+        }
+
+        return "$" + NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-AR")).format(precio);
+    }
+
+    private List<AsistenteEnlaceDTO> enlacesAClases(List<ClasePublicada> clases) {
+        List<AsistenteEnlaceDTO> enlaces = new ArrayList<>(clases.stream()
+                .map(ClasePublicada::actividad)
+                .filter(actividad -> actividad.getSlug() != null)
+                .limit(MAX_ENLACES)
+                .map(actividad -> new AsistenteEnlaceDTO(
+                        "/actividades/" + codificar(actividad.getSlug()),
+                        actividad.getTitulo()
+                ))
+                .toList());
+
+        if (clases.size() > MAX_ENLACES) {
+            enlaces.add(ENLACE_EXPLORAR);
+        }
+
+        return List.copyOf(enlaces);
+    }
+
+    public AsistenteRespuestaDTO ciudadSinCobertura(List<String> ciudades, String fuente) {
+        return new AsistenteRespuestaDTO(
+                "Ahí todavía no llegamos: por ahora DondeEntreno tiene actividades en "
+                        + enumerar(ciudades) + ". Si andás por acá, decime qué te gustaría hacer.",
+                List.of(ENLACE_EXPLORAR),
+                List.of(),
+                fuente
+        );
+    }
+
+    /** Pidió un deporte que no conocemos: se dice, sin adivinar otro. */
+    public AsistenteRespuestaDTO noEstaEnElCatalogo(String buscado, String fuente) {
+        return new AsistenteRespuestaDTO(
+                "No tengo «" + buscado + "» entre los deportes de DondeEntreno, así que no te "
+                        + "puedo pasar un lugar. Si me contás qué te gusta de eso, "
+                        + "te busco algo parecido.",
+                List.of(ENLACE_DEPORTES),
+                List.of("Algo social", "Algo tranqui", "Algo intenso"),
+                fuente
+        );
+    }
+
+    /* ---------------------------------------------------------------
+       Salud: acá no se recomienda deporte. Los mismos textos están en
+       lib/asistente/senalesSalud.ts, para cuando esta API no contesta.
+       --------------------------------------------------------------- */
+
+    public AsistenteRespuestaDTO urgencia(String fuente) {
+        return new AsistenteRespuestaDTO(
+                "Eso no es para seguir entrenando: frená y que te vea un médico antes de volver "
+                        + "a hacer ejercicio.\n\n"
+                        + "Si te está pasando ahora, llamá al 107 (emergencias médicas) o andá a una "
+                        + "guardia. No esperes a ver si se te pasa.\n\n"
+                        + "Soy un asistente y no puedo evaluar síntomas, así que por ahora no te voy "
+                        + "a recomendar ningún deporte. Cuando tengas el visto bueno, buscamos algo juntos.",
+                List.of(),
+                List.of(),
+                fuente
+        );
+    }
+
+    public AsistenteRespuestaDTO crisis(String fuente) {
+        return new AsistenteRespuestaDTO(
+                "Lamento que la estés pasando así. Soy un asistente y con esto no te puedo ayudar "
+                        + "como hace falta, pero hay personas que sí.\n\n"
+                        + "Llamá al 0800-999-0091, la línea nacional de salud mental: es gratis, "
+                        + "confidencial y atiende las 24 horas. Si estás en peligro ahora, llamá al 911 "
+                        + "o al 107.\n\n"
+                        + "Si podés, avisale también a alguien de confianza para no estar a solas.",
+                List.of(),
                 List.of(),
                 fuente
         );
@@ -555,6 +776,10 @@ public class RedactorRespuesta {
     }
 
     /* --------------------------- helpers --------------------------- */
+
+    private String avisoSiHaceFalta(PerfilConversacion perfil) {
+        return perfil.mencionaSalud() ? AVISO_DE_SALUD + "\n\n" : "";
+    }
 
     private boolean terminaEnPunto(String texto) {
         if (texto == null || texto.isBlank()) {

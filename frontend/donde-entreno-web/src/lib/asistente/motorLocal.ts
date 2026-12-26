@@ -24,6 +24,8 @@ import type { Deporte } from "../../types/deporte";
 import {
   normalizarTexto,
   obtenerCategoriasBusquedaDeportes,
+  obtenerAliasesCategoria,
+  obtenerAliasesDeporte,
   obtenerPuntajeBusquedaCategoria,
   obtenerPuntajeBusquedaDeporte,
 } from "../deporteSearch";
@@ -125,6 +127,31 @@ function obtenerCandidatosBusqueda(entradaNormalizada: string): string[] {
 }
 
 /*
+  El buscador acepta fragmentos porque ahí alguien está escribiendo un
+  nombre. En una oración eso inventa pedidos: "qué clases hay" contenía
+  "que", de bás-que-t, y "una persona" llegaba a Entrenamiento
+  personalizado. Dentro de una frase, lo que se busca tiene que estar
+  entero en el nombre.
+*/
+function nombraEntero(textos: string[], candidato: string): boolean {
+  return textos.some((texto) =>
+    ` ${normalizarTexto(texto)} `.includes(` ${candidato} `)
+  );
+}
+
+function textosDelDeporte(deporte: Deporte): string[] {
+  return [deporte.nombre, deporte.slug, ...obtenerAliasesDeporte(deporte.slug)];
+}
+
+function textosDeLaCategoria(categoria: CategoriaBusquedaDeporte): string[] {
+  return [
+    categoria.nombre,
+    categoria.valor,
+    ...obtenerAliasesCategoria([categoria.valor, categoria.nombre]),
+  ];
+}
+
+/*
   Busca la mejor coincidencia de deporte o categoría reutilizando los puntajes
   de deporteSearch. Los empates se resuelven a favor del primer candidato y del
   orden del catálogo, así el resultado es siempre el mismo.
@@ -140,8 +167,13 @@ function resolverCatalogo(
   } | null = null;
 
   for (const candidato of candidatos) {
+    const esParteDeUnaFrase = entradaNormalizada.includes(" ");
+
     for (const deporte of CATALOGO_DEPORTES_ASISTENTE) {
-      const puntaje = obtenerPuntajeBusquedaDeporte(deporte, candidato);
+      const puntaje =
+        esParteDeUnaFrase && !nombraEntero(textosDelDeporte(deporte), candidato)
+          ? 0
+          : obtenerPuntajeBusquedaDeporte(deporte, candidato);
 
       if (puntaje > (mejorDeporte?.puntaje ?? 0)) {
         mejorDeporte = { deporte, puntaje };
@@ -149,7 +181,11 @@ function resolverCatalogo(
     }
 
     for (const categoria of CATEGORIAS_BUSQUEDA) {
-      const puntaje = obtenerPuntajeBusquedaCategoria(categoria, candidato);
+      const puntaje =
+        esParteDeUnaFrase &&
+        !nombraEntero(textosDeLaCategoria(categoria), candidato)
+          ? 0
+          : obtenerPuntajeBusquedaCategoria(categoria, candidato);
 
       if (puntaje > (mejorCategoria?.puntaje ?? 0)) {
         mejorCategoria = { categoria, puntaje };
@@ -324,7 +360,6 @@ export function resolverLocal(
     return {
       respuesta: crearRespuestaCoincidencia(coincidencia),
       tipo: "deporte",
-      deporteResuelto: deporteResueltoDe(coincidencia),
     };
   }
 
@@ -345,99 +380,10 @@ export function resolverLocal(
     return {
       respuesta: crearRespuestaCoincidencia(coincidencia),
       tipo: "deporte",
-      deporteResuelto: deporteResueltoDe(coincidencia),
     };
   }
 
   return { respuesta: RESPUESTA_FALLBACK, tipo: "fallback" };
-}
-
-function deporteResueltoDe(
-  coincidencia: CoincidenciaCatalogo
-): { nombre: string; slug: string } | undefined {
-  if (coincidencia.tipo !== "deporte") {
-    return undefined;
-  }
-
-  return {
-    nombre: coincidencia.deporte.nombre,
-    slug: coincidencia.deporte.slug,
-  };
-}
-
-/*
-  Conectores gramaticales que no aportan señal (se suman a los tokens
-  genéricos para el chequeo de resto). Solo importan los de 3+ letras:
-  el resto ya lo filtra el largo mínimo.
-*/
-const CONECTORES_SIN_SENAL = new Set([
-  "los",
-  "las",
-  "una",
-  "uno",
-  "unos",
-  "unas",
-  "que",
-  "con",
-  "del",
-  "por",
-  "como",
-  "este",
-  "esta",
-  "esto",
-  "hay",
-  "muy",
-  "mas",
-  "mis",
-  "sus",
-  "pero",
-  "hola",
-  "buenas",
-  "buenos",
-  "gracias",
-]);
-
-/**
- * ¿La consulta trae MÁS señal que el deporte que el navegador resolvió?
- *
- * "yoga en Constitución" resuelve "yoga" localmente, pero "constitucion"
- * queda sin usar: el navegador no conoce barrios, días ni niveles, y el
- * backend sí. La regla: si después de sacar muletillas y las palabras
- * del propio deporte sobra algún token con contenido, hay que ceder.
- * Sin listas de barrios ni de días: cualquier palabra que el catálogo
- * no explique es razón suficiente para preguntar.
- */
-export function tieneSenalMasAllaDelDeporte(
-  entrada: string,
-  deporteResuelto: { nombre: string; slug: string }
-): boolean {
-  const deporteDelCatalogo = CATALOGO_DEPORTES_ASISTENTE.find(
-    (deporte) => deporte.slug === deporteResuelto.slug
-  );
-
-  const tokens = normalizarTexto(entrada)
-    .split(" ")
-    .filter((token) => token.length >= 3)
-    .filter((token) => !TOKENS_GENERICOS.has(token))
-    .filter((token) => !CONECTORES_SIN_SENAL.has(token));
-
-  return tokens.some((token) => {
-    /* Consumido por el deporte (nombre, slug o alias, vía el buscador). */
-    if (
-      deporteDelCatalogo &&
-      obtenerPuntajeBusquedaDeporte(deporteDelCatalogo, token) > 0
-    ) {
-      return false;
-    }
-
-    /* Parte de un nombre compuesto ("muay" de "muay thai"). */
-    const nombreNormalizado = normalizarTexto(deporteResuelto.nombre);
-    if (nombreNormalizado.includes(token)) {
-      return false;
-    }
-
-    return true;
-  });
 }
 
 /*

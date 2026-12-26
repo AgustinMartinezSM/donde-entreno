@@ -124,22 +124,6 @@ public class AnalizadorConversacion {
     );
 
     /**
-     * Señales de que hay una cuestión de salud de por medio.
-     *
-     * No convierte al asistente en médico: hace lo contrario. Cuando
-     * aparece alguna, la respuesta agrega la derivación a un profesional y
-     * el recomendador se limita a lo de bajo impacto.
-     */
-    private static final List<String> SENALES_DE_SALUD = List.of(
-            "lesion", "lesionado", "lesionada", "lesiones", "me duele", "dolor",
-            "operado", "operada", "cirugia", "hernia", "artrosis", "artritis",
-            "rehabilitacion", "kinesiologo", "kinesiologa", "medico", "medica",
-            "rodilla", "rodillas", "espalda", "cervicales", "lumbar", "menisco",
-            "embarazada", "presion alta", "hipertension", "diabetes", "asma",
-            "problema cardiaco", "corazon"
-    );
-
-    /**
      * Arma el perfil con el historial más el mensaje que se está
      * respondiendo.
      *
@@ -179,7 +163,7 @@ public class AnalizadorConversacion {
             rechazaCombate = rechazaCombate || rechazos.combate();
 
             preferencias.addAll(detectarPreferencias(texto));
-            salud = salud || mencionaSalud(texto);
+            salud = salud || SenalesDeSalud.nivelDe(texto) != SenalesDeSalud.Nivel.NINGUNA;
         }
 
         return new PerfilConversacion(
@@ -356,12 +340,5 @@ public class AnalizadorConversacion {
         }
 
         return encontradas;
-    }
-
-    private boolean mencionaSalud(String texto) {
-        String conBordes = " " + ResolutorConsulta.normalizar(texto) + " ";
-
-        return SENALES_DE_SALUD.stream()
-                .anyMatch(senal -> conBordes.contains(" " + senal + " "));
     }
 }

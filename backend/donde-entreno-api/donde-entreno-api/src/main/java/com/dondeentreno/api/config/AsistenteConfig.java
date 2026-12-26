@@ -28,9 +28,15 @@ import java.time.Clock;
 @EnableConfigurationProperties(AsistenteProperties.class)
 public class AsistenteConfig {
 
+    /** Como bean para que las pruebas puedan fijar qué día es "hoy". */
     @Bean
-    public LimitadorConsultas limitadorConsultas(AsistenteProperties propiedades) {
-        return new LimitadorConsultas(propiedades, Clock.systemUTC());
+    public Clock relojAsistente() {
+        return Clock.systemUTC();
+    }
+
+    @Bean
+    public LimitadorConsultas limitadorConsultas(AsistenteProperties propiedades, Clock relojAsistente) {
+        return new LimitadorConsultas(propiedades, relojAsistente);
     }
 
     /**

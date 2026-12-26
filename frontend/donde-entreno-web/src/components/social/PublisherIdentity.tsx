@@ -105,7 +105,7 @@ export function PublisherIdentity({
               role="img"
               aria-label="Publicador verificado"
               title="Publicador verificado"
-              className={`inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--color-secondary)] text-white ${
+              className={`inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--color-verde-boton)] text-white ${
                 compacta ? "h-4 w-4" : "h-5 w-5"
               }`}
             >

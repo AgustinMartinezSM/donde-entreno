@@ -362,7 +362,7 @@ export default async function ActividadDetallePage({
               <RegistroVistaDetalle actividadId={actividad.id} />
 
               <div className="p-2 pt-6 sm:p-3 sm:pt-7">
-                <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--color-secondary)]">
+                <p className="text-sm font-bold text-[var(--color-coral-tinta)]">
                   {actividad.categoriaDeportivaNombre || "Deporte"}
                 </p>
 
@@ -412,7 +412,7 @@ export default async function ActividadDetallePage({
                   )}
 
                   {actividad.cuposLimitados && (
-                    <span className="rounded-full bg-[#FDF3E7] px-3 py-2 text-sm font-bold text-[#9A5B13]">
+                    <span className="rounded-full bg-[var(--color-warning-surface)] px-3 py-2 text-sm font-bold text-[var(--color-warning)]">
                       Cupos limitados
                     </span>
                   )}

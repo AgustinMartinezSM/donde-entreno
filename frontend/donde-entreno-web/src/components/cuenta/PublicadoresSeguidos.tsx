@@ -97,7 +97,7 @@ export function PublicadoresSeguidos({
                       avatarUrl={publicador.perfilLogoUrl}
                       href={`/publicadores/${publicador.perfilSlug ?? publicador.perfilPublicadorId}`}
                     />
-                    <p className="mt-2 text-xs font-bold uppercase tracking-[0.1em] text-[var(--color-secondary)]">
+                    <p className="mt-2 text-xs font-bold text-[var(--color-coral-tinta)]">
                       {[
                         publicador.ciudadPrincipalNombre,
                         formatearSeguidoDesde(publicador.seguidoDesde),

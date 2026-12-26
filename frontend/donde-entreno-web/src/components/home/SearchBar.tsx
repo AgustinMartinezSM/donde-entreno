@@ -184,7 +184,7 @@ export function SearchBar({
 
       {mostrarSugerencias ? (
         <div className="mt-2 min-w-0 rounded-[20px] border border-[var(--color-border-soft)] bg-[var(--color-surface)] p-2 shadow-[0_16px_38px_rgba(12,52,80,0.14)]">
-          <p className="px-3 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--color-secondary)]">
+          <p className="px-3 py-2 text-xs font-extrabold text-[var(--color-coral-tinta)]">
             Sugerencias
           </p>
           <div className="grid gap-2">

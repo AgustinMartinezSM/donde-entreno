@@ -135,7 +135,7 @@ function MarcaPaso({ completado }: { completado: boolean }) {
       aria-label={completado ? "Listo" : "Pendiente"}
       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
         completado
-          ? "bg-[var(--color-secondary)] text-white"
+          ? "bg-[var(--color-verde-boton)] text-white"
           : "border-2 border-[var(--color-success-border)] bg-[var(--color-surface)]"
       }`}
     >

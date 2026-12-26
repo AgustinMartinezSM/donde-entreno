@@ -62,7 +62,7 @@ export default async function DeportesPage() {
         <div className="py-8 sm:py-10">
           <section className="overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-border-soft)] bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface-soft)] to-[var(--color-info-soft)] p-5 shadow-[0_24px_60px_rgba(12,52,80,0.12)] sm:p-8 lg:p-10">
             <div className="max-w-3xl">
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--color-secondary)]">
+              <p className="text-sm font-bold text-[var(--color-coral-tinta)]">
                 DEPORTES
               </p>
               <h1 className="mt-3 text-4xl font-extrabold leading-tight text-[var(--color-primary)] sm:text-5xl">

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 type SortSelectProps = {
   textoBuscado?: string;
   ordenActual?: string;
+  momentoActual?: string;
 
   ciudadIdActual?: string;
   ciudadSlugActual?: string;
@@ -18,6 +19,7 @@ type SortSelectProps = {
 export function SortSelect({
   textoBuscado = "",
   ordenActual = "",
+  momentoActual = "",
   ciudadIdActual = "",
   ciudadSlugActual = "",
   barrioIdActual = "",
@@ -72,6 +74,10 @@ export function SortSelect({
     }
 
     // Al cambiar orden, volvemos a la primera página
+    if (momentoActual) {
+      params.set("momento", momentoActual);
+    }
+
     params.set("page", "0");
 
     router.push(`/explorar?${params.toString()}`);

@@ -151,7 +151,7 @@ export function SelectorDestacadas({
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                         elegida
-                          ? "bg-[var(--color-secondary)] text-white"
+                          ? "bg-[var(--color-verde-boton)] text-white"
                           : "bg-[var(--color-surface-soft)] text-[var(--color-muted)]"
                       }`}
                       aria-hidden="true"

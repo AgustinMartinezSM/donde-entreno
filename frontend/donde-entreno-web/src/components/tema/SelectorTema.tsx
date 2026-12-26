@@ -31,7 +31,7 @@ export function SelectorTema() {
 
   return (
     <div>
-      <p className="px-1 pb-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+      <p className="px-1 pb-1.5 text-xs font-extrabold text-[var(--color-coral-tinta)]">
         Apariencia
       </p>
 

@@ -58,8 +58,8 @@ export default async function CiudadesPage() {
             variant="info"
             className="overflow-hidden bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface-soft)] to-[var(--color-info-soft)] p-5 sm:p-8 lg:p-10"
           >
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--color-secondary)]">
-              CIUDADES
+            <p className="text-sm font-bold text-[var(--color-coral-tinta)]">
+              Ciudades
             </p>
             <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight text-[var(--color-primary)] sm:text-5xl">
               Elegí tu ciudad y encontrá opciones reales para entrenar cerca

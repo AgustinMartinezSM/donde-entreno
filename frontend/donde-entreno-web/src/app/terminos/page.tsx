@@ -43,7 +43,7 @@ export default function TerminosPage() {
           puede revisar, ocultar, eliminar o pausar contenido y actividades
           que incumplan las{" "}
           <Link
-            className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+            className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
             href="/normas"
           >
             normas de comunidad
@@ -67,14 +67,14 @@ export default function TerminosPage() {
           El servicio y estos términos pueden evolucionar; los cambios
           importantes se anuncian en la app. Ver también la{" "}
           <Link
-            className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+            className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
             href="/privacidad"
           >
             política de privacidad
           </Link>
           . Contacto:{" "}
           <a
-            className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+            className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
             href="mailto:dondeentrenoapp@gmail.com"
           >
             dondeentrenoapp@gmail.com

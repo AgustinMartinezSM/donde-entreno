@@ -64,7 +64,7 @@ export function AdminGuard({ children }: AdminGuardProps) {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-info-soft)]">
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--color-border-accent)] border-t-[var(--color-secondary)]" />
             </div>
-            <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--color-secondary)]">
+            <p className="mt-5 text-xs font-extrabold text-[var(--color-coral-tinta)]">
               Panel administrador
             </p>
             <h1 className="mt-2 text-2xl font-extrabold text-[var(--color-primary)]">
@@ -92,7 +92,7 @@ export function AdminGuard({ children }: AdminGuardProps) {
             role="alert"
             className="w-full rounded-[28px] border border-[var(--color-warning-border)] bg-[var(--color-surface)]/95 p-7 text-center shadow-[0_24px_65px_rgba(12,52,80,0.14)]"
           >
-            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--color-secondary)]">
+            <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
               Acceso restringido
             </p>
             <h1 className="mt-3 text-2xl font-extrabold text-[var(--color-primary)]">

@@ -95,6 +95,24 @@ function describirHorarios(horarios: HorarioActividad[]): string {
   return `${unirDias([...new Set(dias)])}, ${primero}${hayMas ? " y más" : ""}`;
 }
 
+/* Todas, en el orden en que vienen, con sus días y horas. */
+export function describirClases(
+  actividades: Actividad[],
+  horarios: HorarioActividad[]
+): ClaseDeLaCosta[] {
+  return actividades.map((actividad) => {
+    const suyos = horarios.filter(
+      (horario) => horario.actividadId === actividad.id
+    );
+
+    return {
+      actividad,
+      cuando: suyos.length > 0 ? describirHorarios(suyos) : null,
+      esHoy: false,
+    };
+  });
+}
+
 /* Las clases de un momento, primero las que quedan para hoy. */
 export function clasesDelMomento(
   actividades: Actividad[],

@@ -23,7 +23,7 @@ const selectorContenedorClassName =
 export function CitySelectorFallback() {
   return (
     <div className={selectorContenedorClassName} role="status">
-      <span className="hidden shrink-0 text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--color-secondary)] sm:inline">
+      <span className="hidden shrink-0 text-xs font-extrabold text-[var(--color-coral-tinta)] sm:inline">
         Ciudad
       </span>
       <span className="truncate">Mar del Plata</span>
@@ -187,7 +187,7 @@ export function CitySelector({ idSelector = "ciudad-activa" }: CitySelectorProps
       </label>
 
       <div className={selectorContenedorClassName}>
-        <span className="hidden shrink-0 text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--color-secondary)] sm:inline">
+        <span className="hidden shrink-0 text-xs font-extrabold text-[var(--color-coral-tinta)] sm:inline">
           Ciudad
         </span>
 

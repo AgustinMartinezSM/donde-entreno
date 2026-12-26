@@ -621,7 +621,7 @@ function construirSolicitudPublicacionRequest(
 }
 
 function CampoObligatorio() {
-  return <span className="text-[var(--color-secondary)]">*</span>;
+  return <span className="text-[var(--color-success)]">*</span>;
 }
 
 type PublishSectionHeaderProps = {
@@ -1114,7 +1114,7 @@ export function PublishForm({
           <details className="group">
             <summary className="flex cursor-pointer list-none items-start justify-between gap-3 rounded-[var(--radius-lg)] outline-none transition duration-200 ease-out focus-visible:ring-4 focus-visible:ring-[var(--color-accent)]/30 focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
               <span>
-                <span className="block text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--color-secondary)]">
+                <span className="block text-xs font-extrabold text-[var(--color-coral-tinta)]">
                   Guía rápida
                 </span>
                 <span className="mt-1 block text-lg font-extrabold leading-tight text-[var(--color-primary)]">
@@ -1203,7 +1203,7 @@ export function PublishForm({
         </SurfaceCard>
 
         <SurfaceCard className="hidden bg-[var(--color-surface)]/90 p-5 lg:block">
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--color-secondary)]">
+          <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
             Antes de enviar
           </p>
           <h2 className="mt-2 text-2xl font-extrabold text-[var(--color-primary)]">
@@ -1288,7 +1288,7 @@ export function PublishForm({
       <form onSubmit={manejarEnvio} className="space-y-5">
         <p className="rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-surface)] px-4 py-3 text-sm font-bold text-[var(--color-muted)]">
           Los campos marcados con{" "}
-          <span className="font-bold text-[var(--color-secondary)]">*</span> son
+          <span className="font-bold text-[var(--color-success)]">*</span> son
           obligatorios.
         </p>
 

@@ -134,7 +134,7 @@ export function CentroConfiguracion() {
                   id={seccion.id}
                   className="scroll-mt-6 p-5 sm:p-6"
                 >
-                  <h2 className="text-sm font-extrabold uppercase tracking-[0.14em] text-[var(--color-secondary)]">
+                  <h2 className="text-sm font-extrabold text-[var(--color-coral-tinta)]">
                     {seccion.titulo}
                   </h2>
 
@@ -220,7 +220,7 @@ function FilaOpcion({
           className={`block text-sm font-bold ${
             peligrosa
               ? "text-[var(--color-danger)]"
-              : "text-[var(--color-primary)] group-hover:text-[var(--color-secondary)]"
+              : "text-[var(--color-primary)] group-hover:text-[var(--color-success)]"
           }`}
         >
           {titulo}
@@ -231,7 +231,7 @@ function FilaOpcion({
       </span>
       <span
         aria-hidden="true"
-        className="text-[var(--color-muted)] transition duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-[var(--color-secondary)]"
+        className="text-[var(--color-muted)] transition duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-[var(--color-success)]"
       >
         ›
       </span>

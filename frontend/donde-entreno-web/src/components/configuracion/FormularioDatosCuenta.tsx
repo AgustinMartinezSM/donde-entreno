@@ -104,7 +104,7 @@ function FormularioConDatos() {
     <form onSubmit={manejarEnvio} className="py-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--color-secondary)]">
+          <span className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
             Nombre
           </span>
           <input
@@ -118,7 +118,7 @@ function FormularioConDatos() {
         </label>
 
         <label className="block">
-          <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--color-secondary)]">
+          <span className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
             Apellido
           </span>
           <input
@@ -132,7 +132,7 @@ function FormularioConDatos() {
         </label>
 
         <label className="block sm:col-span-2">
-          <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--color-secondary)]">
+          <span className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
             Email
           </span>
           <input

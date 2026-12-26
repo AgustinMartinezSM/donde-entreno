@@ -1,0 +1,35 @@
+/* La brisa mueve apenas las carpas; se frena si se piden menos animaciones. */
+.carpa {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: brisa 5s ease-in-out infinite alternate;
+}
+
+.pelota {
+  animation: flotar 6s ease-in-out infinite alternate;
+}
+
+@keyframes brisa {
+  from {
+    transform: skewX(-1.2deg);
+  }
+  to {
+    transform: skewX(1.2deg);
+  }
+}
+
+@keyframes flotar {
+  from {
+    translate: 0 -4px;
+  }
+  to {
+    translate: 0 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carpa,
+  .pelota {
+    animation: none;
+  }
+}

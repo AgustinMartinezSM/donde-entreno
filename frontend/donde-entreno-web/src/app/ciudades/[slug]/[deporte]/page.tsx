@@ -237,7 +237,7 @@ export default async function CiudadDeporteLandingPage({
 
           <SurfaceCard as="section" variant="soft" className="mt-8 p-4 sm:p-6">
             <SectionHeader
-              eyebrow="ACTIVIDADES"
+              eyebrow="Actividades"
               title={`${deporte.nombre} en ${ciudad.nombre}`}
               description={
                 totalActividades > 0

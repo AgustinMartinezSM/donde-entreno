@@ -267,7 +267,7 @@ function SolicitudCard({
     <article className="rounded-[22px] border border-[var(--color-border-soft)] bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-soft)] p-4 shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-success-border)] hover:shadow-[0_18px_45px_rgba(12,52,80,0.10)] sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+          <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
             {solicitud.codigoSeguimiento}
           </p>
           <h2 className="mt-2 text-xl font-extrabold text-[var(--color-primary)]">

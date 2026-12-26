@@ -13,6 +13,7 @@ import {
   formatearFechaLarga,
   formatearFechaRelativa,
 } from "../../lib/formatoFecha";
+import { TarjetaClase } from "../home/costa/TarjetaClase";
 import { ActivityImage } from "../actividad/ActivityImage";
 import { FavoritoButton } from "../actividad/FavoritoButton";
 import { CompartirButton } from "./CompartirButton";
@@ -24,8 +25,7 @@ type SocialActivityCardProps = {
   /*
     - "feed": card grande de descubrimiento (home, feed de seguidos):
       imagen alta, descripción y publicador con tipo visible.
-    - "compacta": card de grilla (explorar, landings de deporte/ciudad):
-      imagen media, sin descripción, identidad del publicador reducida.
+    - "compacta": la fila corta de la costa, para grillas y listados.
   */
   variante?: "feed" | "compacta";
 };
@@ -39,7 +39,10 @@ export function SocialActivityCard({
   actividad,
   variante = "feed",
 }: SocialActivityCardProps) {
-  const esFeed = variante === "feed";
+  if (variante === "compacta") {
+    return <TarjetaClase clase={{ actividad, cuando: null, esHoy: false }} />;
+  }
+
   const imagenBackend = construirUrlImagenBackend(actividad.imagenPrincipalUrl);
   const imagenUrl = obtenerImagenActividad({
     imagenBackend,
@@ -75,22 +78,16 @@ export function SocialActivityCard({
         (tinta clara) se volvía ilegible sobre esa franja — el "fantasma"
         que Agustín venía viendo en sus capturas (fix UX 2026-08-22).
       */
-      className={`group flex h-full flex-col overflow-hidden border border-[var(--color-border)] bg-gradient-to-b from-[var(--color-surface-soft)] via-[var(--color-surface)] to-[var(--color-surface)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[var(--color-border-accent)] ${
-        esFeed
-          ? "rounded-[24px] shadow-[0_12px_35px_rgba(15,61,94,0.08)] hover:shadow-[0_22px_50px_rgba(15,61,94,0.13)]"
-          : "rounded-[20px] shadow-[0_8px_24px_rgba(15,61,94,0.07)] hover:shadow-[0_16px_40px_rgba(15,61,94,0.12)]"
-      }`}
+      className={`group flex h-full flex-col overflow-hidden border border-[var(--color-border)] bg-gradient-to-b from-[var(--color-surface-soft)] via-[var(--color-surface)] to-[var(--color-surface)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[var(--color-border-accent)] rounded-[24px] shadow-[0_12px_35px_rgba(15,61,94,0.08)] hover:shadow-[0_22px_50px_rgba(15,61,94,0.13)]`}
     >
       <div
-        className={`flex items-center justify-between gap-3 ${
-          esFeed ? "px-4 py-4 sm:px-5" : "px-3.5 py-3"
-        }`}
+        className={`flex items-center justify-between gap-3 px-4 py-4 sm:px-5`}
       >
         <PublisherIdentity
           nombre={actividad.perfilPublicadorNombre}
           tipo={actividad.tipoPublicador}
           verificado={actividad.perfilVerificado}
-          tamanio={esFeed ? "normal" : "compacta"}
+          tamanio="normal"
           avatarUrl={actividad.perfilLogoUrl}
           href={
             actividad.perfilPublicadorId
@@ -119,7 +116,7 @@ export function SocialActivityCard({
         </span>
       </div>
 
-      <div className={`relative ${esFeed ? "mx-3 sm:mx-4" : "mx-3"}`}>
+      <div className={`relative mx-3 sm:mx-4`}>
         {/* La imagen linkea al detalle; el link accesible es el del título. */}
         <Link href={hrefActividad} tabIndex={-1} aria-hidden="true">
           <ActivityImage
@@ -127,12 +124,8 @@ export function SocialActivityCard({
             fallbackSrc={imagenFallbackUrl}
             alt={actividad.titulo || actividad.deporteNombre || "Actividad deportiva"}
             fallbackText={actividad.deporteNombre || "Actividad"}
-            heightClassName={esFeed ? "h-60 sm:h-72" : "h-48"}
-            sizes={
-              esFeed
-                ? "(max-width: 1023px) 100vw, 600px"
-                : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-            }
+            heightClassName="h-60 sm:h-72"
+            sizes="(max-width: 1023px) 100vw, 600px"
           />
         </Link>
 
@@ -140,16 +133,12 @@ export function SocialActivityCard({
       </div>
 
       <div
-        className={`flex flex-1 flex-col ${
-          esFeed ? "px-4 pb-5 pt-4 sm:px-5" : "px-3.5 pb-4 pt-3"
-        }`}
+        className={`flex flex-1 flex-col px-4 pb-5 pt-4 sm:px-5`}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h3
-              className={`line-clamp-2 font-extrabold leading-tight ${
-                esFeed ? "text-xl" : "text-base"
-              }`}
+              className={`line-clamp-2 font-extrabold leading-tight text-xl`}
             >
               <Link
                 href={hrefActividad}
@@ -164,7 +153,7 @@ export function SocialActivityCard({
                 {ubicacion || "Ubicación a confirmar"}
               </span>
             </p>
-            {esFeed && publicadaRelativa ? (
+            {publicadaRelativa ? (
               <p
                 className="mt-1.5 text-xs font-semibold text-[var(--color-muted)]"
                 title={publicadaExacta ?? undefined}
@@ -182,13 +171,13 @@ export function SocialActivityCard({
           ) : null}
         </div>
 
-        {esFeed && actividad.descripcion ? (
+        {actividad.descripcion ? (
           <p className="mt-3 line-clamp-2 text-sm leading-6 text-[var(--color-muted)]">
             {actividad.descripcion}
           </p>
         ) : null}
 
-        <div className={`flex flex-wrap gap-2 ${esFeed ? "mt-4" : "mt-3"}`}>
+        <div className={`flex flex-wrap gap-2 mt-4`}>
           {actividad.modalidad ? (
             <Etiqueta>{formatearEtiquetaCatalogo(actividad.modalidad)}</Etiqueta>
           ) : null}
@@ -207,15 +196,13 @@ export function SocialActivityCard({
           ninguna.
         */}
         <div
-          className={`mt-auto flex items-center gap-2 ${
-            esFeed ? "pt-5" : "pt-4"
-          }`}
+          className={`mt-auto flex items-center gap-2 pt-5`}
         >
           <div className="min-w-0 flex-1">
             <AppLinkButton
               href={hrefActividad}
               fullWidth
-              size={esFeed ? "md" : "sm"}
+              size="md"
               className="gap-2"
             >
               Ver actividad

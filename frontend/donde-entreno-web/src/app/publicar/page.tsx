@@ -43,7 +43,7 @@ export default function PublicarPage() {
           >
             <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">
               <div>
-                <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-[var(--color-secondary)]">
+                <p className="mb-3 text-sm font-bold text-[var(--color-coral-tinta)]">
                   PUBLICAR ACTIVIDAD
                 </p>
 

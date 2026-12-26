@@ -17,7 +17,7 @@ type Punto = { x: number; y: number; escala?: number };
 const mover = ({ x, y, escala = 1 }: Punto) =>
   `translate(${x} ${y}) scale(${escala})`;
 
-function Faro(punto: Punto) {
+export function Faro(punto: Punto) {
   return (
     <g transform={mover(punto)}>
       <path d="M-46 0q46-30 104 0z" fill="var(--ciudad-lejos)" />
@@ -36,7 +36,7 @@ function Faro(punto: Punto) {
   );
 }
 
-function TorreTanque(punto: Punto) {
+export function TorreTanque(punto: Punto) {
   return (
     <g transform={mover(punto)}>
       <path
@@ -52,7 +52,7 @@ function TorreTanque(punto: Punto) {
 }
 
 /* Los dos edificios gemelos de la rambla. */
-function CasinoYProvincial(punto: Punto) {
+export function CasinoYProvincial(punto: Punto) {
   return (
     <g transform={mover(punto)}>
       {[0, 78].map((x) => (
@@ -72,7 +72,7 @@ function CasinoYProvincial(punto: Punto) {
   );
 }
 
-function Lancha(punto: Punto) {
+export function Lancha(punto: Punto) {
   return (
     <g transform={mover(punto)}>
       <path d="M0 0h44l-7 13h-30z" fill="#f2b632" />
@@ -84,7 +84,7 @@ function Lancha(punto: Punto) {
   );
 }
 
-function Lobo({ espejo = false, ...punto }: Punto & { espejo?: boolean }) {
+export function Lobo({ espejo = false, ...punto }: Punto & { espejo?: boolean }) {
   return (
     <g transform={`${mover(punto)}${espejo ? " scale(-1 1)" : ""}`}>
       <path
@@ -97,9 +97,9 @@ function Lobo({ espejo = false, ...punto }: Punto & { espejo?: boolean }) {
 }
 
 /* Cada edificio es [x, ancho, alto]. Las ventanas salen de un patrón. */
-type Edificio = [x: number, ancho: number, alto: number];
+export type Edificio = [x: number, ancho: number, alto: number];
 
-function Edificios({
+export function Edificios({
   lista,
   suelo,
   ventanas,
@@ -129,7 +129,7 @@ function Edificios({
   );
 }
 
-function Definiciones({
+export function Definiciones({
   id,
   desde,
   hasta,
@@ -166,11 +166,11 @@ function Definiciones({
   );
 }
 
-const GAVIOTA = "q6-6 10 0q5-6 10 0";
-const LUNA = "a21 21 0 1 0 15 33a16.5 16.5 0 0 1-15-33z";
+export const GAVIOTA = "q6-6 10 0q5-6 10 0";
+export const LUNA = "a21 21 0 1 0 15 33a16.5 16.5 0 0 1-15-33z";
 
 /* Posiciones fijas: un azar distinto en servidor y navegador rompería la hidratación. */
-function Estrellas({ puntos }: { puntos: string }) {
+export function Estrellas({ puntos }: { puntos: string }) {
   return (
     <path
       d={puntos}
@@ -188,7 +188,7 @@ const ESTRELLAS_CELULAR =
 const ESTRELLAS_COMPU =
   "M40 176h0M96 214h0M158 188h0M224 236h0M287 172h0M341 208h0M402 184h0M463 229h0M528 178h0M596 206h0M655 182h0M719 224h0M905 190h0M968 214h0M1031 176h0M1092 232h0M1150 196h0M1204 220h0M1251 180h0";
 
-function Olas({
+export function Olas({
   desde,
   hasta,
   alturas,
@@ -267,7 +267,7 @@ export function PaisajeCelular() {
 }
 
 /* 28 edificios cada 46px: el módulo mide 1288 y se repite a los costados. */
-const FONDO_COMPU: Edificio[] = Array.from({ length: 28 }, (_, indice) => [
+export const FONDO_COMPU: Edificio[] = Array.from({ length: 28 }, (_, indice) => [
   indice * 46,
   43,
   [44, 62, 50, 78, 58, 92, 70, 54, 104, 80, 120, 96, 66, 88][indice % 14],

@@ -91,8 +91,8 @@ export default async function CiudadDetallePage({
             variant="info"
             className="mt-6 overflow-hidden bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface-soft)] to-[var(--color-info-soft)] p-5 sm:p-8 lg:p-10"
           >
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--color-secondary)]">
-              CIUDAD
+            <p className="text-sm font-bold text-[var(--color-coral-tinta)]">
+              Ciudad
             </p>
             <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight text-[var(--color-primary)] sm:text-5xl">
               Actividades deportivas en {ciudad.nombre}
@@ -198,7 +198,7 @@ export default async function CiudadDetallePage({
                     href={`/actividades/${actividad.slug}`}
                     className="group flex min-h-full flex-col rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] bg-[var(--color-surface)] p-5 shadow-[0_14px_34px_rgba(12,52,80,0.08)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-border-accent)] hover:shadow-[0_18px_45px_rgba(12,52,80,0.12)]"
                   >
-                    <p className="text-sm font-bold uppercase tracking-[0.14em] text-[var(--color-secondary)]">
+                    <p className="text-sm font-bold text-[var(--color-coral-tinta)]">
                       {actividad.deporteNombre || "Actividad"}
                     </p>
 

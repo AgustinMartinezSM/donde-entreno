@@ -20,6 +20,7 @@ type FiltersPanelProps = {
   nivelActual?: string;
   modalidadActual?: string;
   ordenActual?: string;
+  momentoActual?: string;
 };
 
 const selectClassName =
@@ -36,6 +37,7 @@ export function FiltersPanel({
   nivelActual = "",
   modalidadActual = "",
   ordenActual = "",
+  momentoActual = "",
 }: FiltersPanelProps) {
   const router = useRouter();
 
@@ -160,6 +162,10 @@ export function FiltersPanel({
     /*
       Siempre volvemos a la primera página al aplicar filtros.
     */
+    if (momentoActual) {
+      params.set("momento", momentoActual);
+    }
+
     params.set("page", "0");
 
     router.push(`/explorar?${params.toString()}`);
@@ -195,13 +201,17 @@ export function FiltersPanel({
       params.set("ciudadSlug", ciudadSlugActual);
     }
 
+    if (momentoActual) {
+      params.set("momento", momentoActual);
+    }
+
     params.set("page", "0");
 
     router.push(`/explorar?${params.toString()}`);
   }
 
   return (
-    <SurfaceCard className="relative mt-5 overflow-hidden p-4 decorative-dots sm:p-5">
+    <SurfaceCard className="relative mt-5 overflow-hidden p-4 sm:p-5">
       <div className="relative z-10 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span

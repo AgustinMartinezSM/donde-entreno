@@ -151,7 +151,7 @@ export function PublicadorDashboard() {
 
               {perfil.descripcion ? (
                 <div className="mt-6 rounded-[20px] border border-[var(--color-success-border)] bg-[var(--color-success-soft)]/55 p-4">
-                  <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+                  <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
                     Descripción
                   </p>
                   <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">
@@ -263,7 +263,7 @@ function DatoPerfil({
 }) {
   return (
     <div className="rounded-[18px] border border-[var(--color-border-soft)] bg-[var(--color-surface)]/80 p-4 shadow-[0_10px_24px_rgba(12,52,80,0.05)]">
-      <dt className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--color-secondary)]">
+      <dt className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
         {etiqueta}
       </dt>
       <dd className="mt-2 break-words text-sm font-bold text-[var(--color-primary)]">

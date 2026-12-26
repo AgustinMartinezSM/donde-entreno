@@ -33,7 +33,7 @@ type ContactButtonProps = {
 };
 
 const claseBoton =
-  "block w-full rounded-[var(--radius-md)] bg-[var(--color-secondary)] px-4 py-3 text-center text-sm font-bold text-white shadow-[0_14px_35px_rgba(46,184,114,0.28)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#249B60] active:scale-[0.98]";
+  "block w-full rounded-[var(--radius-md)] bg-[var(--color-verde-boton)] min-h-12 px-4 py-3 text-center text-[15px] font-bold text-white transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--color-verde-boton-hover)] active:scale-[0.98]";
 
 export function ContactButton({
   whatsapp,
@@ -114,7 +114,7 @@ export function ContactButton({
 
   return (
     <div
-      className={`rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-bg)] px-4 py-3 text-center text-sm font-bold leading-6 text-[var(--color-muted)] ${className}`}
+      className={`rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-bg)] min-h-12 px-4 py-3 text-center text-[15px] font-bold leading-6 text-[var(--color-muted)] ${className}`}
     >
       {avisoCorto
         ? "Sin contacto cargado"

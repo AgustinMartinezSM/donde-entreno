@@ -115,21 +115,21 @@ export default function PrivacidadPage() {
         <p>
           Podés pedir la baja de tu cuenta y tus datos escribiéndonos a{" "}
           <a
-            className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+            className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
             href="mailto:dondeentrenoapp@gmail.com"
           >
             dondeentrenoapp@gmail.com
           </a>
           . Ver también las{" "}
           <Link
-            className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+            className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
             href="/normas"
           >
             normas de comunidad
           </Link>{" "}
           y los{" "}
           <Link
-            className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+            className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
             href="/terminos"
           >
             términos de uso

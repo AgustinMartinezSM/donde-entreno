@@ -7,6 +7,7 @@ type PaginationProps = {
   totalPaginas: number;
   textoBuscado?: string;
   ordenActual?: string;
+  momentoActual?: string;
 
   ciudadIdActual?: string;
   ciudadSlugActual?: string;
@@ -22,6 +23,7 @@ export function Pagination({
   totalPaginas,
   textoBuscado = "",
   ordenActual = "",
+  momentoActual = "",
   ciudadIdActual = "",
   ciudadSlugActual = "",
   barrioIdActual = "",
@@ -80,6 +82,10 @@ export function Pagination({
 
     if (modalidadActual) {
       params.set("modalidad", modalidadActual);
+    }
+
+    if (momentoActual) {
+      params.set("momento", momentoActual);
     }
 
     params.set("page", String(numeroPagina));

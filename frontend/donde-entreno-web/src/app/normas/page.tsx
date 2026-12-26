@@ -105,7 +105,7 @@ export default function NormasPage() {
           que fue moderado: no reescribimos la conversación. El detalle está
           en la{" "}
           <Link
-            className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+            className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
             href="/privacidad"
           >
             política de privacidad
@@ -145,14 +145,14 @@ export default function NormasPage() {
           Todo contenido social va a poder reportarse desde la propia app a
           medida que las funciones se habiliten. Mientras tanto, escribinos a{" "}
           <a
-            className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+            className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
             href="mailto:dondeentrenoapp@gmail.com"
           >
             dondeentrenoapp@gmail.com
           </a>{" "}
           o por Instagram{" "}
           <a
-            className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+            className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
             href="https://www.instagram.com/dondeentrenoapp"
             target="_blank"
             rel="noopener noreferrer"
@@ -165,14 +165,14 @@ export default function NormasPage() {
           Estas normas pueden actualizarse a medida que la comunidad crece.
           Ver también los{" "}
           <Link
-            className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+            className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
             href="/terminos"
           >
             términos de uso
           </Link>{" "}
           y la{" "}
           <Link
-            className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+            className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
             href="/privacidad"
           >
             política de privacidad

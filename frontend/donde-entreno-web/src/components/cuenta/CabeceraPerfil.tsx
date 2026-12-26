@@ -135,7 +135,7 @@ export function CabeceraPerfil({
             </span>
 
             <div className="min-w-0 pb-1">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-secondary)] sm:text-sm">
+              <p className="text-xs font-bold text-[var(--color-coral-tinta)] sm:text-sm">
                 Mi espacio deportivo
               </p>
               <h1 className="mt-1 truncate text-2xl font-extrabold leading-tight text-[var(--color-primary)] sm:text-3xl">

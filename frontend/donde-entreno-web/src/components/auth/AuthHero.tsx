@@ -28,7 +28,7 @@ export function AuthHero({
   puntos,
 }: AuthHeroProps) {
   return (
-    <aside className="gradient-brand decorative-orb relative overflow-hidden p-6 text-white sm:p-8 lg:p-10">
+    <aside className="gradient-brand relative overflow-hidden p-6 text-white sm:p-8 lg:p-10">
       {/*
         Trama de puntos propia (y no .decorative-dots): sobre la
         superficie oscura los puntos tienen que ser claros, y la utility

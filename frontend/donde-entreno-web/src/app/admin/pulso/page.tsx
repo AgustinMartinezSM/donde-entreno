@@ -96,7 +96,7 @@ function PulsoDelProducto() {
           <div className="mt-6 grid gap-6">
             {(pulso?.bloques ?? []).map((bloque) => (
               <SurfaceCard as="section" key={bloque.titulo} className="p-5 sm:p-6">
-                <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+                <h2 className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
                   {bloque.titulo}
                 </h2>
 

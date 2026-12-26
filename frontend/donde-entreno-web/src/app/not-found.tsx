@@ -21,7 +21,7 @@ export default function NotFound() {
 
         <div className="flex min-h-[70vh] items-center justify-center py-10">
           <div className="w-full max-w-xl rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center shadow-[var(--shadow-card)]">
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--color-secondary)]">
+            <p className="text-sm font-bold text-[var(--color-coral-tinta)]">
               Página no encontrada
             </p>
 

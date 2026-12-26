@@ -182,7 +182,7 @@ export function CercaMio({
                   <div key={actividad.id}>
                     <SocialActivityCard actividad={actividad} variante="compacta" />
                     {formatearDistancia(actividad.distanciaKm) ? (
-                      <p className="mt-1.5 text-xs font-extrabold text-[var(--color-secondary)]">
+                      <p className="mt-1.5 text-xs font-extrabold text-[var(--color-success)]">
                         {formatearDistancia(actividad.distanciaKm)}
                       </p>
                     ) : null}

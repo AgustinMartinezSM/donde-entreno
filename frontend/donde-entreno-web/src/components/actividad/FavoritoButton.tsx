@@ -16,9 +16,10 @@ type FavoritoButtonProps = {
   /*
     - "card": botón circular flotante para superponer sobre la imagen
       de la card (el contenedor padre debe ser relative).
+    - "fila": el mismo círculo, sin flotar, al final de una fila.
     - "detalle": botón pill con texto para la página de detalle.
   */
-  variante?: "card" | "detalle";
+  variante?: "card" | "fila" | "detalle";
 };
 
 export function FavoritoButton({
@@ -103,10 +104,16 @@ export function FavoritoButton({
       aria-pressed={guardada}
       aria-label={etiquetaFija}
       title={guardada ? "Quitar de favoritos" : "Guardar en favoritos"}
-      className={`absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full shadow-[0_6px_16px_rgba(15,61,94,0.22)] backdrop-blur transition duration-200 ease-out hover:scale-110 active:scale-95 ${
+      className={`z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition duration-200 ease-out hover:scale-110 active:scale-95 ${
+        variante === "card"
+          ? "absolute right-3 top-3 shadow-[0_6px_16px_rgba(15,61,94,0.22)] backdrop-blur"
+          : "relative"
+      } ${
         guardada
-          ? "bg-[var(--color-secondary)] text-white"
-          : "bg-white/95 text-[var(--color-brand)] hover:bg-white"
+          ? "bg-[var(--color-verde-boton)] text-white"
+          : variante === "card"
+            ? "bg-white/95 text-[var(--color-brand)] hover:bg-white"
+            : "bg-[var(--color-arena)] text-[var(--color-primary)]"
       }`}
     >
       <span

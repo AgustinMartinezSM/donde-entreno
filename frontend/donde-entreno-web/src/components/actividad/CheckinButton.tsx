@@ -148,7 +148,7 @@ export function CheckinButton({ actividadId, titulo }: CheckinButtonProps) {
       <span
         onAnimationEnd={() => setAnimando(false)}
         className={`inline-flex ${animando ? "animate-[de-pop_0.35s_ease-out]" : ""} ${
-          yaEntrenoHoy ? "text-[var(--color-secondary)]" : ""
+          yaEntrenoHoy ? "text-[var(--color-success)]" : ""
         }`}
       >
         {yaEntrenoHoy ? <IconoTilde /> : <IconoPesa />}

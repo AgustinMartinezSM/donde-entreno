@@ -119,7 +119,7 @@ export default async function GuiaPage({ params }: Props) {
         </div>
 
         <SurfaceCard as="section" variant="info" className="mt-6 p-5">
-          <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+          <h2 className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
             De un vistazo
           </h2>
 
@@ -129,7 +129,7 @@ export default async function GuiaPage({ params }: Props) {
                 key={punto}
                 className="flex gap-2 text-sm leading-6 text-[var(--color-text)]"
               >
-                <span aria-hidden="true" className="text-[var(--color-secondary)]">
+                <span aria-hidden="true" className="text-[var(--color-success)]">
                   •
                 </span>
                 {punto}
@@ -238,7 +238,7 @@ export default async function GuiaPage({ params }: Props) {
 
         {otras.length > 0 ? (
           <section className="mt-8">
-            <h2 className="text-sm font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+            <h2 className="text-sm font-extrabold text-[var(--color-coral-tinta)]">
               Otras guías
             </h2>
 

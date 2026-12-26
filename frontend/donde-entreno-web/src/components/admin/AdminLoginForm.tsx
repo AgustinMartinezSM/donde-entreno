@@ -109,7 +109,7 @@ export function AdminLoginForm() {
 
       <section className="p-6 sm:p-8 lg:p-10">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--color-secondary)]">
+          <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
             Acceso interno
           </p>
           <h2 className="mt-3 text-2xl font-extrabold text-[var(--color-primary)] sm:text-3xl">

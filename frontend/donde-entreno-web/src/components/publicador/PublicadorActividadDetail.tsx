@@ -309,7 +309,7 @@ function ActividadDetalleContenido({
         <div className="p-6 sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+              <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
                 {actividad.deporteNombre ?? "Actividad publicada"}
               </p>
               <h2 className="mt-2 text-2xl font-extrabold text-[var(--color-primary)] sm:text-3xl">
@@ -507,7 +507,7 @@ function CampoDetalle({
 }) {
   return (
     <div>
-      <dt className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--color-secondary)]">
+      <dt className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
         {etiqueta}
       </dt>
       <dd className="mt-1 break-words text-sm font-bold text-[var(--color-primary)]">

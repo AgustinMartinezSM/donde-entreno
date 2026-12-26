@@ -79,7 +79,7 @@ function TarjetaEspacio({
         </span>
 
         <div className="min-w-0">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+          <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
             {eyebrow}
           </p>
           <h2 className="mt-0.5 text-lg font-extrabold leading-tight text-[var(--color-primary)]">

@@ -33,7 +33,7 @@ export function RegisterChoice() {
     <main className="min-h-screen px-4 py-8 text-[var(--color-text)] sm:py-12">
       <section className="mx-auto w-full max-w-6xl">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[var(--color-secondary)]">
+          <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
             <BrandName className="inline" />
           </p>
           <h1 className="mt-4 text-3xl font-extrabold text-[var(--color-primary)] sm:text-5xl">

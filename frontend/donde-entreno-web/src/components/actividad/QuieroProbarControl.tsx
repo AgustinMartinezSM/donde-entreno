@@ -95,7 +95,7 @@ export function QuieroProbarControl({
         </p>
         <a
           href="#valoraciones"
-          className="mt-1 block text-xs font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+          className="mt-1 block text-xs font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
         >
           Contale a la comunidad cómo estuvo
         </a>

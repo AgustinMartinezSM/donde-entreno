@@ -2,9 +2,22 @@ import type { Metadata } from "next";
 import type { Actividad } from "../../types/actividad";
 import type { FiltrosOpciones } from "../../types/filtros";
 
-import { Header } from "../../components/layout/Header";
-import { SocialActivityCard } from "../../components/social/SocialActivityCard";
-import { buscarActividades } from "../../services/actividadService";
+import { CabeceraLugar } from "../../components/costa/CabeceraLugar";
+import { FiltroMomento } from "../../components/explorar/FiltroMomento";
+import { TarjetaClase } from "../../components/home/costa/TarjetaClase";
+import { MarcoHeader } from "../../components/layout/MarcoHeader";
+import { DEFAULT_CITY_SLUG } from "../../lib/ciudadActiva";
+import {
+  clasesDelMomento,
+  describirClases,
+  leerMomentoYDia,
+  MOMENTOS,
+  type ClaseDeLaCosta,
+} from "../../lib/costa";
+import {
+  buscarActividades,
+  obtenerHorariosDeCiudad,
+} from "../../services/actividadService";
 import { obtenerCiudadPorSlug } from "../../services/ciudadService";
 import { SearchBar } from "../../components/home/SearchBar";
 import { CercaMio } from "../../components/explorar/CercaMio";
@@ -16,9 +29,7 @@ import { AppLinkButton } from "../../components/ui/AppLinkButton";
 import { ErrorState } from "../../components/feedback/ErrorState";
 import { IlustracionSinResultados } from "../../components/illustrations/IlustracionSinResultados";
 import { obtenerSugerenciaDeporte } from "../../lib/sugerenciaDeporte";
-import { SectionHeader } from "../../components/ui/SectionHeader";
 import { StatusMessage } from "../../components/ui/StatusMessage";
-import { SurfaceCard } from "../../components/ui/SurfaceCard";
 
 export const metadata: Metadata = {
   /*
@@ -55,8 +66,14 @@ type ExplorarPageProps = {
     modalidad?: string;
     /* Fase 7 + pulido: la búsqueda pidió algo cerca. */
     cerca?: string;
+    /* Mañana, tarde o noche: la hora en que empieza la clase. */
+    momento?: string;
   }>;
 };
+
+const POR_PAGINA = 12;
+/* El máximo de la API. La hora se filtra acá, así que hay que traer todo. */
+const MAXIMO_API = 50;
 
 export default async function ExplorarPage({ searchParams }: ExplorarPageProps) {
   /*
@@ -90,6 +107,8 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
   const perfilPublicadorIdActual = params.perfilPublicadorId || "";
   const deporteSlugActual = params.deporteSlug || "";
   const pidioCerca = params.cerca === "1";
+  const momentoActual =
+    MOMENTOS.find(({ valor }) => valor === params.momento)?.valor ?? null;
   const nivelActual = params.nivel || "";
   const modalidadActual = params.modalidad || "";
   const ciudadIdParaBusqueda = ciudadSlugActual
@@ -119,6 +138,8 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
     : null;
 
   let actividades: Actividad[] = [];
+  let clases: ClaseDeLaCosta[] = [];
+  let hayHorarios = false;
   let totalPaginas = 0;
   let totalElementos = 0;
   let huboError = false;
@@ -155,11 +176,11 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
       Si textoBuscado está vacío, trae actividades sin filtrar.
     */
     if (!huboErrorCiudad) {
-      const [respuestaActividades, respuestaFiltros] = await Promise.all([
+      const [respuestaActividades, respuestaFiltros, horarios] = await Promise.all([
         buscarActividades({
           texto: textoBuscado,
-          page: paginaActual,
-          size: 6,
+          page: momentoActual ? 0 : paginaActual,
+          size: momentoActual ? MAXIMO_API : POR_PAGINA,
           orden: ordenActual,
 
           ciudadId: ciudadIdParaBusqueda,
@@ -173,12 +194,33 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
           modalidad: modalidadActual || undefined,
         }),
         obtenerOpcionesFiltros(),
+        /* Null si fallan: el listado sale igual, sin días ni horas. */
+        ciudadIdParaBusqueda
+          ? null
+          : obtenerHorariosDeCiudad(ciudadSlugActual || DEFAULT_CITY_SLUG),
       ]);
 
       actividades = respuestaActividades.contenido;
       totalPaginas = respuestaActividades.totalPaginas;
       totalElementos = respuestaActividades.totalElementos;
       filtros = respuestaFiltros;
+      hayHorarios = horarios !== null && horarios.length > 0;
+
+      if (momentoActual && horarios) {
+        const { dia, hora } = leerMomentoYDia(new Date());
+        const todas = clasesDelMomento(actividades, horarios, momentoActual, {
+          dia,
+          hora,
+        });
+        totalElementos = todas.length;
+        totalPaginas = Math.ceil(todas.length / POR_PAGINA);
+        clases = todas.slice(
+          paginaActual * POR_PAGINA,
+          (paginaActual + 1) * POR_PAGINA
+        );
+      } else {
+        clases = describirClases(actividades, horarios ?? []);
+      }
 
       /*
         Si se está filtrando por publicador, el nombre sale de los propios
@@ -204,49 +246,35 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
         ?.nombre
     : undefined;
 
+  const lugarDeBusqueda = nombreCiudadActiva ? ` en ${nombreCiudadActiva}` : "";
+
   return (
-    <main className="min-h-screen text-[var(--color-text)]">
-      <section className="mx-auto w-full max-w-6xl px-4 py-6">
-        <Header />
+    /* overflow-x-clip (y no hidden): hidden rompe el sticky del Header. */
+    <main className="min-h-screen overflow-x-clip text-[var(--color-text)]">
+      <MarcoHeader />
 
-        <div className="py-8 sm:py-10">
-          <SurfaceCard
-            as="section"
-            variant="info"
-            className="decorative-orb decorative-dots relative overflow-hidden bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface-soft)] to-[var(--color-info-soft)] p-5 sm:p-6"
-          >
-            <p className="relative z-10 mb-3 text-sm font-bold uppercase tracking-[0.2em] text-[var(--color-secondary)]">
-              EXPLORAR
-            </p>
+      <CabeceraLugar
+        lugar="balneario"
+        titulo="Encontrá tu clase"
+        bajada={`Clubes, profes y espacios${lugarDeBusqueda || " cerca tuyo"}.`}
+      >
+        {/* El buscador queda visible aunque haya error. */}
+        <div className="max-w-2xl [&>form]:mt-4">
+          <SearchBar
+            valorInicial={textoBuscado}
+            ciudadSlugActual={ciudadSlugActual}
+          />
+        </div>
+      </CabeceraLugar>
 
-            <h1 className="relative z-10 max-w-3xl text-3xl font-extrabold leading-tight text-[var(--color-primary)] sm:text-4xl">
-              Explorá{" "}
-              <span className="text-[var(--color-secondary)]">
-                actividades
-              </span>
-              {nombreCiudadActiva
-                ? ` en ${nombreCiudadActiva}`
-                : " cerca tuyo"}
-            </h1>
-
-            <p className="relative z-10 mt-3 max-w-2xl text-base leading-7 text-[var(--color-muted)]">
-              {nombreCiudadActiva
-                ? `Encontrá actividades para entrenar en ${nombreCiudadActiva} y ajustá la búsqueda por deporte, barrio, nivel o modalidad.`
-                : "Buscá por deporte, zona, nivel o modalidad y descubrí opciones para moverte cerca tuyo."}
-            </p>
-
-            <div className="relative z-10 mt-4 flex flex-wrap items-center gap-3">
-              {nombreCiudadActiva ? (
-                <p className="inline-flex rounded-full bg-[var(--color-success-soft)] px-3 py-2 text-sm font-bold text-[var(--color-success)]">
-                  Explorando actividades en {nombreCiudadActiva}
-                </p>
-              ) : null}
-
-              {textoBuscado ? (
-                <p className="inline-flex rounded-full bg-[var(--color-success-soft)] px-3 py-2 text-sm font-bold text-[var(--color-success)]">
-                  Resultados para &quot;{textoBuscado}&quot;
-                </p>
-              ) : null}
+      <div className="bg-[var(--color-arena)] pb-10 pt-6 sm:pb-14">
+        <div className="mx-auto w-full max-w-6xl px-4">
+          <div className="flex flex-wrap items-center gap-3 empty:hidden">
+            {textoBuscado ? (
+              <p className="inline-flex rounded-full bg-[var(--color-surface)] px-3 py-2 text-sm font-bold text-[var(--color-primary)]">
+                Resultados para &quot;{textoBuscado}&quot;
+              </p>
+            ) : null}
 
               {perfilPublicadorIdActual ? (
                 <p className="inline-flex items-center gap-2 rounded-full bg-[var(--color-info-soft)] px-3 py-2 text-sm font-bold text-[var(--color-info-deep)]">
@@ -278,30 +306,9 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
                 </AppLinkButton>
               ) : null}
 
-              {ciudadSlugActual ? (
-                <AppLinkButton
-                  href="/ciudades"
-                  variant="secondary"
-                  size="sm"
-                  className="rounded-full"
-                >
-                  Cambiar ciudad
-                </AppLinkButton>
-              ) : null}
-            </div>
+          </div>
 
-            {/* Dejamos el buscador visible aunque haya error. Es el mismo
-                SearchBar de la home (con sugerencias de deportes) y
-                preserva la ciudad activa por sí solo. */}
-            <div className="max-w-3xl transition duration-200 ease-out">
-              <SearchBar
-                valorInicial={textoBuscado}
-                ciudadSlugActual={ciudadSlugActual}
-              />
-            </div>
-          </SurfaceCard>
-
-          <div className="mt-6">
+          <div>
             {huboErrorCiudad ? (
               <StatusMessage
                 variant="warning"
@@ -343,6 +350,7 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
                   nivelActual={nivelActual}
                   modalidadActual={modalidadActual}
                   ordenActual={ordenActual}
+                  momentoActual={momentoActual ?? ""}
                 />
               </>
             )}
@@ -368,50 +376,42 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
                 </div>
               ) : null}
 
-              <SurfaceCard
-                as="section"
-                variant="soft"
-                className="mt-8 p-4 sm:p-6"
-              >
-                <SectionHeader
-                  eyebrow="ACTIVIDADES"
-                  title="Todas las actividades"
-                  description={
-                    totalElementos > 0
-                      ? `${totalElementos} ${
-                          totalElementos === 1
-                            ? "actividad encontrada"
-                            : "actividades encontradas"
-                        }${
-                          nombreCiudadActiva ? ` en ${nombreCiudadActiva}` : ""
-                        } según tu búsqueda y filtros.`
-                      : nombreCiudadActiva
-                        ? `Opciones disponibles según tu búsqueda y filtros en ${nombreCiudadActiva}.`
-                        : "Opciones disponibles según tu búsqueda y filtros."
-                  }
-                  action={
-                    <SortSelect
-                      textoBuscado={textoBuscado}
-                      ordenActual={ordenActual}
-                      ciudadIdActual={ciudadIdActual}
-                      ciudadSlugActual={ciudadSlugActual}
-                      barrioIdActual={barrioIdActual}
-                      perfilPublicadorIdActual={perfilPublicadorIdActual}
-                      deporteSlugActual={deporteSlugActual}
-                      nivelActual={nivelActual}
-                      modalidadActual={modalidadActual}
-                    />
-                  }
-                  className="mb-6"
-                />
+              <section className="mt-6" aria-labelledby="resultados-titulo">
+                {hayHorarios ? (
+                  <FiltroMomento actual={momentoActual} params={params} />
+                ) : null}
 
-                {actividades.length === 0 ? (
+                <div className="mb-4 mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                  <h2
+                    id="resultados-titulo"
+                    className="text-[22px] font-bold leading-tight text-[var(--color-primary)] sm:text-[28px]"
+                  >
+                    {totalElementos === 1
+                      ? "1 actividad"
+                      : `${totalElementos} actividades`}
+                    {lugarDeBusqueda}
+                  </h2>
+                  <SortSelect
+                    textoBuscado={textoBuscado}
+                    ordenActual={ordenActual}
+                    ciudadIdActual={ciudadIdActual}
+                    ciudadSlugActual={ciudadSlugActual}
+                    barrioIdActual={barrioIdActual}
+                    perfilPublicadorIdActual={perfilPublicadorIdActual}
+                    deporteSlugActual={deporteSlugActual}
+                    nivelActual={nivelActual}
+                    modalidadActual={modalidadActual}
+                    momentoActual={momentoActual ?? ""}
+                  />
+                </div>
+
+                {clases.length === 0 ? (
                   <StatusMessage
                     variant="info"
                     title={
                       nombreCiudadActiva
-                        ? `No encontramos actividades con esos filtros en ${nombreCiudadActiva}`
-                        : "No encontramos actividades con esos filtros"
+                        ? `No encontramos clases así en ${nombreCiudadActiva}`
+                        : "No encontramos clases así"
                     }
                     className="p-7 text-center"
                   >
@@ -487,17 +487,15 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
                     </div>
                   </StatusMessage>
                 ) : (
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {actividades.map((actividad) => (
-                      <SocialActivityCard
-                        key={actividad.id}
-                        actividad={actividad}
-                        variante="compacta"
-                      />
+                  <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+                    {clases.map((clase) => (
+                      <li key={clase.actividad.id}>
+                        <TarjetaClase clase={clase} />
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 )}
-              </SurfaceCard>
+              </section>
 
               <Pagination
                 paginaActual={paginaActual}
@@ -511,21 +509,25 @@ export default async function ExplorarPage({ searchParams }: ExplorarPageProps) 
                 deporteSlugActual={deporteSlugActual}
                 nivelActual={nivelActual}
                 modalidadActual={modalidadActual}
+                momentoActual={momentoActual ?? ""}
               />
 
-              {/*
-                "Cerca mío" (Fase 7): va DEBAJO del listado y no lo
-                reemplaza — es otra forma de mirar lo mismo, no un modo
-                que se apodera de la página. Salvo que lo hayan pedido
-                explícitamente, y ahí ya se dibujó arriba.
-              */}
-              {!pidioCerca ? (
-                <CercaMio ciudadSlug={ciudadSlugActual || undefined} />
-              ) : null}
             </>
           )}
         </div>
-      </section>
+      </div>
+
+      {/*
+        "Cerca mío" va debajo del listado y no lo reemplaza, salvo que lo
+        hayan pedido explícitamente: ahí ya se dibujó arriba.
+      */}
+      {!huboError && !huboErrorCiudad && !pidioCerca ? (
+        <div className="bg-[var(--color-surface)] pb-10 pt-2 sm:pb-14">
+          <div className="mx-auto w-full max-w-6xl px-4">
+            <CercaMio ciudadSlug={ciudadSlugActual || undefined} />
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }

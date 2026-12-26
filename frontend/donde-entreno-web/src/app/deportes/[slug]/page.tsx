@@ -218,7 +218,7 @@ export default async function DeporteLandingPage({ params }: DeporteLandingProps
 
           <SurfaceCard as="section" variant="soft" className="mt-8 p-4 sm:p-6">
             <SectionHeader
-              eyebrow="ACTIVIDADES"
+              eyebrow="Actividades"
               title={`Dónde practicar ${deporte.nombre}`}
               description={
                 totalActividades > 0

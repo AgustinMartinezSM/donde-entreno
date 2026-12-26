@@ -526,7 +526,7 @@ export function SolicitarCambiosForm() {
             />
 
             <div className="mt-6 rounded-[18px] border border-[var(--color-border-soft)] bg-[var(--color-bg)] p-4">
-              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--color-secondary)]">
+              <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
                 Cambios propuestos
               </p>
               <ul className="mt-3 space-y-2">

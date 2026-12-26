@@ -137,7 +137,7 @@ export function CampanitaNotificaciones() {
         {noLeidas > 0 ? (
           <span
             aria-hidden="true"
-            className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-secondary)] px-1 text-[11px] font-extrabold text-white"
+            className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-verde-boton)] px-1 text-[11px] font-extrabold text-white"
           >
             {noLeidas > 99 ? "99+" : noLeidas}
           </span>

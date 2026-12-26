@@ -186,8 +186,8 @@ function AdminSolicitudesListado() {
           <div className="bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface-soft)] to-[var(--color-success-soft)] p-5 sm:p-7">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--color-secondary)]">
-                  PANEL ADMINISTRADOR
+                <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
+                  Panel administrador
                 </p>
                 <h1 className="mt-2 text-3xl font-extrabold leading-tight text-[var(--color-primary)] sm:text-4xl">
                   Solicitudes de publicación
@@ -240,7 +240,7 @@ function AdminSolicitudesListado() {
         <SurfaceCard className="mb-5 rounded-[24px] bg-[var(--color-surface)]/90 p-5 shadow-[0_14px_35px_rgba(12,52,80,0.08)]">
           <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+              <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
                 Filtros
               </p>
               <label

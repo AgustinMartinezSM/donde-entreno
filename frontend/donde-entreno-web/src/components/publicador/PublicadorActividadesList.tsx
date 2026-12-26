@@ -320,7 +320,7 @@ function ActividadCardPublicador({
         <div className="min-w-0">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+              <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
                 {actividad.deporteNombre ?? "Actividad publicada"}
               </p>
               <h2 className="mt-2 text-xl font-extrabold text-[var(--color-primary)]">
@@ -382,7 +382,7 @@ function DatoRapido({
 }) {
   return (
     <div className="rounded-[16px] border border-[var(--color-border-soft)] bg-[var(--color-surface)]/80 px-3 py-2">
-      <dt className="text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-[var(--color-secondary)]">
+      <dt className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
         {etiqueta}
       </dt>
       <dd className="mt-1 text-sm font-bold text-[var(--color-primary)]">

@@ -194,7 +194,7 @@ export function MenuCuentaMobile({ abierto, onCerrar }: MenuCuentaMobileProps) {
           {secciones.map((seccion) => (
             <Fragment key={seccion.titulo ?? "principal"}>
               {seccion.titulo ? (
-                <p className="mt-4 px-1 pb-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+                <p className="mt-4 px-1 pb-1.5 text-xs font-extrabold text-[var(--color-coral-tinta)]">
                   {seccion.titulo}
                 </p>
               ) : null}

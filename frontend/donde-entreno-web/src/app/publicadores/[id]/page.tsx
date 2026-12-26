@@ -384,7 +384,7 @@ export default async function PerfilPublicadorPage({
                           role="img"
                           aria-label="Publicador verificado"
                           title="Publicador verificado"
-                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-secondary)] text-white"
+                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-verde-boton)] text-white"
                         >
                           <svg
                             viewBox="0 0 20 20"
@@ -402,7 +402,7 @@ export default async function PerfilPublicadorPage({
                       ) : null}
                     </div>
 
-                    <p className="mt-1 text-sm font-bold uppercase tracking-[0.14em] text-[var(--color-secondary)]">
+                    <p className="mt-1 text-sm font-bold text-[var(--color-coral-tinta)]">
                       {tipoVisible}
                     </p>
                   </div>
@@ -591,7 +591,7 @@ export default async function PerfilPublicadorPage({
                   */}
                   {destacadas.length > 0 ? (
                     <div className="mt-5">
-                      <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+                      <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
                         Destacadas por {perfil.nombre}
                       </p>
                       <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -1010,7 +1010,7 @@ function OpinionesDelPublicador({
 
       {preguntas.length > 0 ? (
         <div>
-          <h3 className="text-sm font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+          <h3 className="text-sm font-extrabold text-[var(--color-coral-tinta)]">
             Preguntas que ya respondió
           </h3>
 

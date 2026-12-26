@@ -77,7 +77,7 @@ export function MeGustaButton({ slug, titulo }: MeGustaButtonProps) {
       <span
         onAnimationEnd={() => setAnimando(false)}
         className={`inline-flex ${animando ? "animate-[de-pop_0.35s_ease-out]" : ""} ${
-          leGusta ? "text-[var(--color-secondary)]" : ""
+          leGusta ? "text-[var(--color-success)]" : ""
         }`}
       >
         <IconoCorazon relleno={leGusta} />

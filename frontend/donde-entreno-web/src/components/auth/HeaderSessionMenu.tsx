@@ -122,7 +122,7 @@ function ContenidoMenuCuenta({
               {indice > 0 ? <SeparadorMenu /> : null}
 
               {seccion.titulo ? (
-                <p className="px-3 pb-1.5 pt-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+                <p className="px-3 pb-1.5 pt-2 text-xs font-extrabold text-[var(--color-coral-tinta)]">
                   {seccion.titulo}
                 </p>
               ) : null}

@@ -30,15 +30,14 @@ export default function RegistroPublicadorPage() {
             ]}
           />
 
-          <section className="decorative-dots relative overflow-hidden p-6 sm:p-8 lg:p-10">
+          <section className="relative overflow-hidden p-6 sm:p-8 lg:p-10">
             <div className="relative z-10">
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--color-secondary)]">
+              <p className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
                 Crear perfil publicador
               </p>
               <h2 className="mt-3 text-2xl font-extrabold text-[var(--color-primary)] sm:text-3xl">
                 Datos de acceso y publicación
               </h2>
-              <span aria-hidden="true" className="rule-accent mt-3" />
               <p className="mt-3 text-sm leading-6 text-[var(--color-muted)]">
                 Usamos estos datos para crear tu cuenta y asociarla a un perfil
                 publicador.

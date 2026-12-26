@@ -236,7 +236,7 @@ function MarcaPaso({ completado = false }: { completado?: boolean }) {
       aria-hidden="true"
       className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold ${
         completado
-          ? "bg-[var(--color-secondary)] text-white"
+          ? "bg-[var(--color-verde-boton)] text-white"
           : "bg-[var(--color-surface)] text-transparent ring-2 ring-[var(--color-border-accent)]"
       }`}
     >

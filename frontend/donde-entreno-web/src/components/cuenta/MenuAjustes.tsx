@@ -49,7 +49,7 @@ export function MenuAjustes({
       >
         {(cerrar) => (
           <>
-            <p className="px-3 pb-2 pt-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--color-secondary)]">
+            <p className="px-3 pb-2 pt-1 text-xs font-extrabold text-[var(--color-coral-tinta)]">
               Ajustes
             </p>
 
@@ -210,7 +210,7 @@ export function DialogoDatosDeCuenta({
               Tu nombre y apellido se editan desde{" "}
               <a
                 href="/configuracion"
-                className="font-bold text-[var(--color-secondary)] underline-offset-2 hover:underline"
+                className="font-bold text-[var(--color-success)] underline-offset-2 hover:underline"
               >
                 Configuración
               </a>
@@ -239,7 +239,7 @@ export function DialogoDatosDeCuenta({
 function DatoCuenta({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
     <div className="rounded-[14px] border border-[var(--color-border-soft)] bg-[var(--color-bg)] p-3">
-      <dt className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--color-secondary)]">
+      <dt className="text-xs font-extrabold text-[var(--color-coral-tinta)]">
         {etiqueta}
       </dt>
       <dd className="mt-1.5 break-words text-sm font-bold text-[var(--color-primary)]">

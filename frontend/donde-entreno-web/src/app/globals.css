@@ -19,6 +19,16 @@
   --color-coral: #FF8A66;
   --color-coral-tinta: #B23A1C;
 
+  /*
+    Verde de botones con texto blanco. El verde de marca da 2,56:1 con
+    blanco encima; este da 5,3:1 y es el mismo en los dos temas.
+  */
+  --color-verde-boton: #1D7B4A;
+  --color-verde-boton-hover: #17633B;
+
+  /* Franja de mar: superficie oscura para cortar entre secciones. */
+  --color-mar: #1F6E93;
+
   /* Fondos */
   --color-bg: #F8FAFC;
   --color-surface: #FFFFFF;
@@ -137,6 +147,7 @@
   --color-arena: #2C3136;
   --color-arena-borde: #565346;
   --color-coral-tinta: #FFB199;
+  --color-mar: #17506E;
   --color-brand: #1D5A85;
   --color-brand-strong: #174A6E;
 
@@ -296,50 +307,11 @@ h3,
    =================================================================== */
 
 /*
-  Fondo ambientado de la app: un campo frío con halos de marca, fijo
-  respecto del viewport para que el scroll no lo arrastre.
-
-  Ojo con una trampa que ya se pagó una vez: esto solo se ve si las
-  páginas NO pintan un fondo opaco encima. Cada `main` traía
-  `bg-[var(--color-bg)]`, que sobre la home cubría 8508 px de los 9256
-  del documento, así que los halos existían y no los veía nadie. Los
-  `main` ahora no pintan fondo y el color base lo pone este bloque.
-
-  Las capas van de arriba hacia abajo en el orden en que se escriben:
-  primero los halos, y la base fría al final.
+  Fondo liso. La diferencia entre secciones la dan las franjas de arena,
+  mar y blanco de cada página, no un degradado común a todas.
 */
 body {
   background-color: var(--color-bg);
-  background-image:
-    /* Halo celeste, arriba a la derecha. */
-    radial-gradient(38rem 32rem at 88% 0%, rgba(79, 179, 217, 0.22), transparent 68%),
-    /* Halo verde, abajo a la izquierda. */
-    radial-gradient(34rem 30rem at 4% 96%, rgba(46, 184, 114, 0.17), transparent 68%),
-    /* Azul de marca al medio izquierda: liga los dos halos anteriores. */
-    radial-gradient(30rem 28rem at -8% 38%, rgba(15, 61, 94, 0.09), transparent 70%),
-    /*
-      Base fría con degradado vertical. Arranca en blanco puro detrás de
-      la cabecera —que es donde la app tiene que sentirse liviana— y va
-      tomando cuerpo hacia abajo para que las cards blancas se recorten
-      en vez de fundirse con la página.
-    */
-    linear-gradient(180deg, #FFFFFF 0%, #F2F7FC 38%, #EAF1F8 100%);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-}
-
-/*
-  El mismo fondo ambientado, en su versión nocturna: los halos de marca
-  bajan de intensidad (sobre navy, un halo fuerte se ve sucio) y la base
-  va del azul noche más profundo arriba a uno apenas más claro abajo.
-*/
-:root[data-theme="dark"] body {
-  background-color: var(--color-bg);
-  background-image:
-    radial-gradient(38rem 32rem at 88% 0%, rgba(106, 198, 233, 0.10), transparent 68%),
-    radial-gradient(34rem 30rem at 4% 96%, rgba(59, 206, 134, 0.08), transparent 68%),
-    radial-gradient(30rem 28rem at -8% 38%, rgba(106, 198, 233, 0.05), transparent 70%),
-    linear-gradient(180deg, #0A1B2C 0%, #0C2135 38%, #0E263D 100%);
 }
 
 /*
@@ -455,18 +427,6 @@ body {
 }
 
 /*
-  Regla de acento: la barrita corta debajo de un título de sección.
-  Da jerarquía sin subir el peso ni el tamaño de la tipografía.
-*/
-.rule-accent {
-  display: block;
-  block-size: 0.25rem;
-  inline-size: 2.75rem;
-  border-radius: 9999px;
-  background-image: linear-gradient(90deg, var(--color-secondary), var(--color-accent));
-}
-
-/*
   Sombras. La "lifted" es para lo que flota de verdad (launcher del
   asistente, bottom nav); la "soft" para cards en reposo.
 */
@@ -476,39 +436,6 @@ body {
 
 .shadow-lifted {
   box-shadow: 0 18px 40px rgba(15, 61, 94, 0.18);
-}
-
-/*
-  Decoración. Los orbes y la grilla de puntos son pseudo-elementos para
-  no ensuciar el DOM con divs vacíos, y van con aria-hidden implícito
-  (no son contenido). Siempre detrás del contenido y sin capturar
-  clicks.
-*/
-.decorative-orb::before {
-  content: "";
-  position: absolute;
-  inset-block-start: -30%;
-  inset-inline-end: -20%;
-  block-size: 22rem;
-  inline-size: 22rem;
-  border-radius: 9999px;
-  background-image: radial-gradient(circle, rgba(79, 179, 217, 0.18), transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.decorative-dots::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 1.5rem;
-  inset-inline-end: 1.5rem;
-  block-size: 4.5rem;
-  inline-size: 4.5rem;
-  background-image: radial-gradient(rgba(79, 179, 217, 0.45) 1.5px, transparent 1.5px);
-  background-size: 0.9rem 0.9rem;
-  opacity: 0.7;
-  pointer-events: none;
-  z-index: 0;
 }
 
 /*

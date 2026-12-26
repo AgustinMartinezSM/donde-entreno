@@ -66,9 +66,9 @@ export type PerfilPublicadorActual = {
   nombre: string;
   tipoPublicador: string;
   estado: EstadoPerfilPublicador | string;
-  ciudadPrincipalId: number;
-  ciudadPrincipalNombre: string;
-  whatsapp: string;
+  ciudadPrincipalId: number | null;
+  ciudadPrincipalNombre: string | null;
+  whatsapp: string | null;
   instagram: string | null;
   emailContacto: string | null;
   telefonoContacto: string | null;

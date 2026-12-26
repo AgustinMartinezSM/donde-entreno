@@ -638,9 +638,9 @@ function esPerfilPublicadorActual(
     typeof valor.nombre === "string" &&
     typeof valor.tipoPublicador === "string" &&
     esEstadoPerfilPublicador(valor.estado) &&
-    typeof valor.ciudadPrincipalId === "number" &&
-    typeof valor.ciudadPrincipalNombre === "string" &&
-    typeof valor.whatsapp === "string" &&
+    esNumberONull(valor.ciudadPrincipalId) &&
+    esStringONull(valor.ciudadPrincipalNombre) &&
+    esStringONull(valor.whatsapp) &&
     esStringONull(valor.instagram) &&
     esStringONull(valor.emailContacto) &&
     esStringONull(valor.telefonoContacto) &&

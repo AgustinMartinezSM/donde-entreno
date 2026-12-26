@@ -1,0 +1,38 @@
+# Consulta la API una vez por día para que Supabase no pause la base por falta de uso.
+# Solo lee la lista pública de ciudades: no usa claves ni modifica datos.
+#
+# GitHub desactiva las tareas programadas si el repositorio pasa 60 días sin
+# cambios. Se vuelve a activar desde la pestaña Actions.
+name: Mantener activa la base
+
+on:
+  schedule:
+    - cron: '23 11 * * *' # 08:23 en Argentina
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mantener-activa
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Consultar las ciudades
+        env:
+          URL: https://donde-entreno-api.onrender.com/api/ciudades
+        run: |
+          # La API puede estar dormida y tardar unos minutos en arrancar.
+          for intento in $(seq 1 8); do
+            codigo=$(curl -s -o respuesta.json -w '%{http_code}' --max-time 60 "$URL" || true)
+            echo "Intento $intento: $codigo"
+            if [ "$codigo" = "200" ] && jq -e 'length > 0' respuesta.json > /dev/null; then
+              echo "La API respondió con datos de la base."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::La API no respondió. Revisar si la base está pausada en Supabase."
+          exit 1

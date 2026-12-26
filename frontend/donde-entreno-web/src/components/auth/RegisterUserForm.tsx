@@ -8,6 +8,7 @@ import {
   obtenerRutaPostLogin,
 } from "../../lib/authRedirects";
 import { useAuthSession } from "./AuthSessionProvider";
+import { AvisoArranque } from "../feedback/AvisoArranque";
 import { AppButton } from "../ui/AppButton";
 import { AppLinkButton } from "../ui/AppLinkButton";
 import { StatusMessage } from "../ui/StatusMessage";
@@ -217,6 +218,8 @@ export function RegisterUserForm() {
           {errorGeneral}
         </StatusMessage>
       ) : null}
+
+      <AvisoArranque esperando={cargando} />
 
       <AppButton type="submit" disabled={cargando} fullWidth>
         {cargando ? "Creando cuenta..." : "Crear cuenta de usuario"}

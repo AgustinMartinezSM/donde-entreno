@@ -10,6 +10,7 @@ import {
 } from "../../services/authService";
 import { obtenerRutaPostLogin } from "../../lib/authRedirects";
 import { useAuthSession } from "./AuthSessionProvider";
+import { AvisoArranque } from "../feedback/AvisoArranque";
 import { AppButton } from "../ui/AppButton";
 import { StatusMessage } from "../ui/StatusMessage";
 import type { AuthErroresPorCampo } from "../../types/auth";
@@ -296,6 +297,8 @@ export function LoginForm() {
           </ul>
         </StatusMessage>
       ) : null}
+
+      <AvisoArranque esperando={cargando} />
 
       <AppButton type="submit" disabled={cargando} fullWidth>
         {cargando ? "Ingresando..." : "Ingresar"}

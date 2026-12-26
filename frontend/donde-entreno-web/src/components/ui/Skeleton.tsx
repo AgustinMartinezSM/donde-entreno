@@ -1,3 +1,4 @@
+import { AvisoArranque } from "../feedback/AvisoArranque";
 import { Header } from "../layout/Header";
 
 /*
@@ -60,6 +61,7 @@ export function SkeletonPagina({ children }: { children?: React.ReactNode }) {
     >
       <section className="mx-auto w-full max-w-6xl px-4 py-6">
         <Header />
+        <AvisoArranque className="mt-6" />
         <div className="mt-8">{children}</div>
       </section>
     </main>

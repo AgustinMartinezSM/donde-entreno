@@ -380,17 +380,17 @@ function FilaActividad({
   });
 
   return (
-    <li className="flex flex-wrap items-center gap-4 rounded-[18px] border border-[var(--color-border-soft)] bg-[var(--color-surface)]/80 p-3">
+    <li className="flex flex-wrap items-start gap-4 rounded-[18px] border border-[var(--color-border-soft)] bg-[var(--color-surface)]/80 p-3">
       <Image
         src={imagenBackend ?? fallback}
         alt={`Imagen principal de ${actividad.titulo}`}
         width={112}
         height={80}
-        className="h-20 w-28 shrink-0 rounded-[12px] object-cover"
+        className="h-16 w-20 shrink-0 rounded-[12px] object-cover sm:h-20 sm:w-28"
       />
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-extrabold text-[var(--color-primary)]">
+        <p className="break-words text-sm font-extrabold text-[var(--color-primary)]">
           {actividad.titulo}
         </p>
 
@@ -421,6 +421,7 @@ function FilaActividad({
         href={`/publicador/actividades/${actividad.id}`}
         variant="outline"
         size="sm"
+        className="w-full sm:w-auto sm:self-center"
       >
         Gestionar fotos
       </AppLinkButton>
